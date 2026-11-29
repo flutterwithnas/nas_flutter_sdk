@@ -1,3 +1,9 @@
+## 0.0.5
+
+* Rewrote `README.md` with beginner-friendly Getting Started guide, Before/After comparison, full API reference table, badges, and improved examples.
+* Extended `nasHeightXX()` / `nasWidthXX()` helpers up to 60.
+* Cleaned unused colors from `nas_colors_custom.dart`.
+
 ## 0.0.4
 
 * Removed private GitHub repository links from `pubspec.yaml` and `EXAMPLES.md`.

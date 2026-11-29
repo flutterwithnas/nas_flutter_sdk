@@ -1,59 +1,82 @@
 # nas_flutter_sdk
 
-**Make Flutter API calls effortlessly.** One function call (`nasExecuteApi`) handles your auth token, global loading overlay, multipart files, HTTP status codes, and error alerts automatically — alongside ready-to-use Provider state helpers, OTP verification, alerts, status pages, navigation, and UI helpers.
+<p align="center">
+  <a href="https://pub.dev/packages/nas_flutter_sdk"><img src="https://img.shields.io/pub/v/nas_flutter_sdk.svg" alt="pub.dev badge"/></a>
+  <a href="https://pub.dev/packages/nas_flutter_sdk/publisher"><img src="https://img.shields.io/badge/publisher-nasdev.site-blue" alt="publisher"/></a>
+  <a href="https://github.com/flutterwithnas/nas_flutter_sdk/issues"><img src="https://img.shields.io/github/issues/flutterwithnas/nas_flutter_sdk" alt="GitHub issues"/></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/></a>
+</p>
 
-All public symbols use a `Nas` / `nas_` prefix so you can safely adopt the SDK alongside existing project code without naming conflicts.
+> **Stop writing the same boilerplate on every screen.**  
+> `nas_flutter_sdk` gives you a single function call for API requests — with auth tokens, loading overlays, error alerts, and status pages handled automatically.
 
-### Why `nas_flutter_sdk`?
+---
 
-Instead of writing repetitive `try / catch`, `Dio` headers, token lookup, loading dialogs, and error popups on every screen:
+## What Problem Does This Solve?
+
+Every Flutter screen that talks to an API needs the same repetitive code:
 
 ```dart
-// One call handles auth token, global loader, error alerts, and success handling:
+// ❌ Without nas_flutter_sdk — you write this every time
+setState(() => isLoading = true);
+try {
+  final token = await secureStorage.read(key: 'access_token');
+  final res = await dio.post(
+    '/profile/update',
+    data: {'name': 'Nas'},
+    options: Options(headers: {'Authorization': 'Bearer $token'}),
+  );
+  // Handle success...
+} on DioException catch (e) {
+  // Show error dialog...
+} finally {
+  setState(() => isLoading = false);
+}
+```
+
+```dart
+// ✅ With nas_flutter_sdk — one line does it all
 await nasExecuteApi(
   context,
   endpoint: '/profile/update',
-  body: {'name': 'Nas Shihab'},
-  onSuccess: (data) => debugPrint('Updated: $data'),
+  body: {'name': 'Nas'},
+  onSuccess: (data) => debugPrint('Done: $data'),
 );
 ```
+
+Token injection, global loader, and error alerts are handled **automatically**.
 
 ---
 
 ## Features
 
-- **Networking & Error Handling (`NasDioService`, `nasExecuteApi`, `NasDioErrorHandler`)**
-  - One-time setup via `NasDioConfig.init(...)` (base URL, timeout, token provider, dynamic headers, 401 handler, interceptors).
-  - Automatic `FlutterSecureStorage` token reading (`access_token` / `token`) when `tokenProvider` is not overridden.
-  - Built-in multipart file upload support, per-status callbacks (`onStatus400`, `onStatus422`, etc.), and automatic error alerts.
-- **Provider State Helpers (`NasApiStateMixin`, `NasApiConsumer`)**
-  - Built-in `initial`, `loading`, `success`, `empty`, and `error` states with automatic retry UI.
-- **Declarative & Action Widgets (`NasDioRequestWidget`, `NasDioActionButton`, `NasDioAction`)**
-  - Auto-fetching widget with pull-to-refresh, `fromJson` parsing, and reload controller.
-  - Action button with automatic global or inline loading indicator.
-- **Global Loading Overlay (`NasGlobalLoader`, `NasLoadingOverlay`)**
-  - Drop-in `MaterialApp(builder: NasLoadingOverlay.builder)` with automatic root `Overlay` fallback if omitted.
-- **Ready-to-Use UI Components**
-  - `NasOtpPageWidget` — 6-digit PIN input (`pinput`), countdown timer, resend action, and masked phone display.
-  - `NasCustomMaterialAlert` / `showNasMaterialAlert` — customizable alert dialog with bundled SVG icons.
-  - `NasStatusMessagePage` (`.success` / `.error`) — full-screen status feedback page.
-  - `NasAppVersionDetails` — displays `version.buildNumber` automatically.
-- **Theme, Navigation & Spacing Helpers**
-  - `NasSdkColors` (`primaryColor` / `secondaryColor` with SDK defaults), `nasPushPage` / `nasPopPage`, and `nasHeightXX()` / `nasWidthXX()` spacing helpers.
+| Category | What You Get |
+|---|---|
+| 🌐 **Networking** | `nasExecuteApi`, `NasDioService`, `NasDioConfig` |
+| 🔄 **State Management** | `NasApiStateMixin`, `NasApiConsumer` (Provider-based) |
+| 🧩 **UI Widgets** | `NasDioRequestWidget`, `NasDioActionButton` |
+| ⏳ **Loading Overlay** | `NasLoadingOverlay`, `NasGlobalLoader` |
+| 📲 **OTP Page** | `NasOtpPageWidget` (6-digit PIN + countdown) |
+| 🔔 **Alerts & Status** | `showNasMaterialAlert`, `NasStatusMessagePage` |
+| 🎨 **Theming & Helpers** | `NasSdkColors`, `nasHeightXX()`, `nasWidthXX()`, navigation |
 
 ---
 
-## Installation
+## Getting Started
+
+Follow these **4 steps** and you're ready to make API calls.
+
+### Step 1 — Install
 
 ```bash
 flutter pub add nas_flutter_sdk
 ```
 
-Or add it to your `pubspec.yaml`:
+Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.4
+  nas_flutter_sdk: ^0.0.5
 ```
 
 Then run:
@@ -64,37 +87,49 @@ flutter pub get
 
 ---
 
-## Quick Setup (`main.dart`)
+### Step 2 — Initialize in `main.dart`
 
-Initialize the SDK once at startup and mount `NasLoadingOverlay.builder` in `MaterialApp`:
+Call `NasDioConfig.init()` **once** at startup. This is where you set your API base URL, colors, and 401 (unauthorized) handler.
 
 ```dart
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nas_flutter_sdk/nas_flutter_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Preload bundled SDK SVG icons
+  // Preload bundled SDK SVG icons (required for alerts & status pages)
   await nasPreLoadSVG();
 
-  // Configure networking & SDK colors once
   NasDioConfig.init(
-    baseUrl: 'https://api.yourapp.com',
-    // Optional: customize primary & secondary colors (omit to use SDK defaults)
+    baseUrl: 'https://api.yourapp.com',   // ← your API base URL
+
+    // Optional: set your app's brand colors
     primaryColor: const Color(0xff137547),
     secondaryColor: const Color(0xff00607a),
-    extraHeadersProvider: () async => {
-      'X-App-Version': '1.0.0',
-    },
+
+    // Optional: inject extra headers on every request
+    extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
+
+    // Optional: handle 401 Unauthorized (e.g. go to login screen)
     onUnauthorized: (context, responseData) {
-      // Clear session and redirect to login
+      Navigator.pushReplacementNamed(context, '/login');
     },
   );
 
   runApp(const MyApp());
 }
+```
 
+> **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
+
+---
+
+### Step 3 — Wrap `MaterialApp` with the Loading Overlay
+
+Add `builder: NasLoadingOverlay.builder` to your `MaterialApp`. This enables the global loading spinner used by `nasExecuteApi`.
+
+```dart
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -102,8 +137,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: NasLoadingOverlay.builder,
+      builder: NasLoadingOverlay.builder,   // ← add this line
       home: const HomePage(),
     );
   }
@@ -112,9 +146,26 @@ class MyApp extends StatelessWidget {
 
 ---
 
+### Step 4 — Make Your First API Call
+
+```dart
+await nasExecuteApi(
+  context,
+  endpoint: '/profile',
+  method: 'GET',
+  onSuccess: (data) {
+    debugPrint('Profile: $data');
+  },
+);
+```
+
+That's it. ✅
+
+---
+
 ## Usage Examples
 
-### 1. Imperative API Call (`nasExecuteApi`)
+### API Call with POST body
 
 ```dart
 await nasExecuteApi(
@@ -122,7 +173,7 @@ await nasExecuteApi(
   endpoint: '/profile/update',
   method: 'POST',
   loaderMessage: 'Saving...',
-  body: {'name': 'Nas Shihab'},
+  body: {'name': 'Nas Shihab', 'phone': '017XXXXXXXX'},
   errorAlertType: NasErrorAlertType.popup,
   onSuccess: (data) {
     nasPushPage(
@@ -133,18 +184,22 @@ await nasExecuteApi(
 );
 ```
 
-### 2. Provider Controller (`NasApiStateMixin` + `NasApiConsumer`)
+---
+
+### Provider Controller (`NasApiStateMixin`)
+
+Use `NasApiStateMixin` inside any `ChangeNotifier` to get built-in `loading` / `success` / `error` states.
 
 ```dart
 class ProfileController extends ChangeNotifier with NasApiStateMixin {
   Map<String, dynamic>? profile;
 
-  Future<void> loadProfile(BuildContext context) async {
+  Future<void> load(BuildContext context) async {
     await executeApi(
       context,
       endpoint: '/profile',
       method: 'GET',
-      showGlobalLoader: false,
+      showGlobalLoader: false,  // manage state manually via NasApiConsumer
       showAlertOnError: false,
       onSuccess: (data) {
         profile = Map<String, dynamic>.from(data as Map);
@@ -154,27 +209,37 @@ class ProfileController extends ChangeNotifier with NasApiStateMixin {
 }
 ```
 
+Then use `NasApiConsumer` in your UI — it automatically handles empty / loading / error / success states and shows a retry button on error:
+
 ```dart
 NasApiConsumer<ProfileController>(
-  onRetry: () => context.read<ProfileController>().loadProfile(context),
+  onRetry: () => context.read<ProfileController>().load(context),
   builder: (context, controller) {
     return Text('Hello, ${controller.profile?['name'] ?? ''}');
   },
 )
 ```
 
-### 3. Declarative Data Widget (`NasDioRequestWidget`)
+---
+
+### Auto-Fetching Widget (`NasDioRequestWidget`)
+
+Fetches data when the widget mounts, parses JSON, and supports pull-to-refresh — no `initState` needed.
 
 ```dart
 NasDioRequestWidget<Map<String, dynamic>>(
   endpoint: '/dashboard',
   enablePullToRefresh: true,
   fromJson: (data) => Map<String, dynamic>.from(data as Map),
-  builder: (context, data) => Text('Total: ${data['total']}'),
+  builder: (context, data) => Text('Total orders: ${data['total']}'),
 )
 ```
 
-### 4. Action Button (`NasDioActionButton`)
+---
+
+### Action Button (`NasDioActionButton`)
+
+A button that fires an API call on tap, shows inline loading while it runs, and calls `onSuccess` when done.
 
 ```dart
 NasDioActionButton(
@@ -185,61 +250,136 @@ NasDioActionButton(
   onSuccess: (response) {
     showNasMaterialAlert(
       context: context,
-      title: 'Success',
-      message: 'Order confirmed!',
+      title: 'Order Placed!',
+      message: 'Your order has been confirmed.',
       svgAssetPath: NasSvgAsset.success,
     );
   },
 )
 ```
 
-### 5. OTP Verification Page (`NasOtpPageWidget`)
+---
+
+### OTP Verification Page
+
+A complete, ready-to-use OTP screen with a 6-digit input, masked phone display, and a countdown resend timer.
 
 ```dart
-final otpController = TextEditingController();
-
 nasPushPage(
   context,
   NasOtpPageWidget(
-    phoneNumber: '01712345678',
-    otpController: otpController,
+    phoneNumber: '017XXXXXXXX',
+    otpController: TextEditingController(),
     resendSeconds: 180,
-    onCompleted: (pin) => debugPrint('Entered OTP: $pin'),
+    onCompleted: (pin) => debugPrint('Pin entered: $pin'),
     onResend: () {
-      // Trigger resend OTP API
+      // Call your resend OTP API here
     },
     onSubmit: () {
-      // Verify OTP using otpController.text
+      // Call your verify OTP API here
     },
   ),
 );
 ```
 
-### 6. Alerts, Status Pages & Helpers
+---
 
+### Alerts & Status Pages
+
+**Dialog alert:**
 ```dart
-// Alert dialog
 showNasMaterialAlert(
   context: context,
-  title: 'Confirm',
-  message: 'Are you sure you want to continue?',
+  title: 'Delete Account?',
+  message: 'This action cannot be undone.',
   svgAssetPath: NasSvgAsset.warning,
   leftButtonText: 'Cancel',
-  rightButtonText: 'Confirm',
-  rightButtonPressed: () {},
+  rightButtonText: 'Delete',
+  rightButtonPressed: () { /* confirm */ },
 );
+```
 
-// Spacing & App Version widget
-Column(
-  children: [
-    nasHeight16(),
-    const NasAppVersionDetails(fontColor: Colors.grey, fontSize: 10),
-  ],
-)
+**Full-screen status pages:**
+```dart
+// Success page
+nasPushPage(context, const NasStatusMessagePage.success(message: 'Payment complete!'));
+
+// Error page
+nasPushPage(context, const NasStatusMessagePage.error(message: 'Something went wrong.'));
 ```
 
 ---
 
-## More Examples
+### Spacing Helpers
 
-See [EXAMPLES.md](EXAMPLES.md) for complete, end-to-end examples including multipart uploads, custom `NasGlobalLoader` UI, `NasDioRequestController`, and custom status error overrides.
+Replace `SizedBox` with readable named helpers (`nasHeight8()` = `SizedBox(height: 8)`):
+
+```dart
+Column(
+  children: [
+    const Text('Username'),
+    nasHeight8(),
+    const TextField(),
+    nasHeight16(),
+    ElevatedButton(onPressed: () {}, child: const Text('Login')),
+  ],
+)
+```
+
+Available: `nasHeight1()` → `nasHeight60()` and `nasWidth1()` → `nasWidth60()`.
+
+---
+
+### App Version Display
+
+```dart
+const NasAppVersionDetails(fontColor: Colors.grey, fontSize: 12)
+```
+
+Reads `version.buildNumber` from your `pubspec.yaml` automatically.
+
+---
+
+## Screenshots
+
+| Error Alert Popup | Error Status Page | Success Status Page |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/error_popup.png" width="220" alt="Error Alert Popup" /> | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/error_page.png" width="220" alt="Error Status Page" /> | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/success_page.png" width="220" alt="Success Status Page" /> |
+
+---
+
+## Public API Reference
+
+| Symbol | Type | Description |
+|---|---|---|
+| `NasDioConfig.init()` | Setup | Configure base URL, colors, headers, 401 handler |
+| `nasExecuteApi()` | Function | Imperative API call with auto token + loader + alerts |
+| `NasDioService` | Class | Low-level Dio wrapper (GET / POST / PUT / DELETE / multipart) |
+| `NasApiStateMixin` | Mixin | Adds `executeApi()` + loading/success/error states to any `ChangeNotifier` |
+| `NasApiConsumer<T>` | Widget | Builds UI for each API state; shows retry button on error |
+| `NasDioRequestWidget<T>` | Widget | Declarative fetch widget with pull-to-refresh and JSON parsing |
+| `NasDioActionButton` | Widget | Tap-to-call-API button with inline loading |
+| `NasLoadingOverlay` | Widget | Global loading overlay; mount via `MaterialApp(builder:)` |
+| `NasGlobalLoader` | Class | Programmatically show/hide the global loader |
+| `NasOtpPageWidget` | Widget | Full OTP screen with PIN input, timer, and resend |
+| `showNasMaterialAlert()` | Function | Show a customizable alert dialog with an SVG icon |
+| `NasStatusMessagePage` | Widget | Full-screen success or error status page |
+| `NasSdkColors` | Class | Store/read app primary & secondary colors |
+| `nasPushPage()` | Function | Push a route onto the navigator |
+| `nasPopPage()` | Function | Pop the current route |
+| `nasHeightXX()` / `nasWidthXX()` | Functions | Spacing helpers (1–60) |
+| `NasAppVersionDetails` | Widget | Displays app `version.buildNumber` |
+
+---
+
+## Links
+
+- 📦 [pub.dev package](https://pub.dev/packages/nas_flutter_sdk)
+- 🐛 [Report an issue](https://github.com/flutterwithnas/nas_flutter_sdk/issues)
+- 📖 [Full examples (EXAMPLES.md)](EXAMPLES.md)
+
+---
+
+## License
+
+[MIT License](LICENSE) © 2026 Nas Shihab
