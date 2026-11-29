@@ -1,8 +1,15 @@
 ## 0.0.5
 
-* Rewrote `README.md` with beginner-friendly Getting Started guide, Before/After comparison, full API reference table, badges, and improved examples.
-* Extended `nasHeightXX()` / `nasWidthXX()` helpers up to 60.
-* Cleaned unused colors from `nas_colors_custom.dart`.
+* Completely rewrote `README.md` to be more user-friendly and beginner-accessible.
+* Added a "Before / After" comparison showing the boilerplate problem this SDK solves.
+* Added a 4-step Getting Started guide (install → init → wrap MaterialApp → first API call).
+* Added a full Public API Reference table listing every symbol, its type, and purpose.
+* Added pub.dev, publisher, issues, and license badges.
+* Added a Buy Me a Coffee support link.
+* Added a humble "Got a Suggestion?" section linking to GitHub Issues.
+* Extended `nasHeightXX()` / `nasWidthXX()` spacing helpers from 30 up to 60.
+* Cleaned unused color constants from `nas_colors_custom.dart`.
+* Added `doc/screenshots/` with error popup, error page, and success page PNG previews.
 
 ## 0.0.4
 
