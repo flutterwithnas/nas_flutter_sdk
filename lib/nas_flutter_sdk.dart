@@ -11,4 +11,5 @@ export 'core/constant/nas_height_width.dart';
 export 'core/constant/nas_loading_overlay.dart';
 export 'core/constant/nas_navigation_custom.dart';
 export 'core/constant/nas_otp_page_widget.dart';
+export 'core/constant/nas_sdk_strings.dart';
 export 'core/service/nas_svg_preload.dart';

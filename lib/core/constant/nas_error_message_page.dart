@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_app_version_checker.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_colors_custom.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_height_width.dart';
+import 'package:nas_flutter_sdk/core/constant/nas_sdk_strings.dart';
 import 'package:nas_flutter_sdk/core/service/nas_svg_preload.dart';
 
 class NasStatusMessagePage extends StatelessWidget {
@@ -11,7 +12,7 @@ class NasStatusMessagePage extends StatelessWidget {
     this.isSuccess = false,
     this.svg,
     this.svgPackage,
-    this.buttonTitle = 'ফিরে যান',
+    this.buttonTitle,
     this.buttonIcon = Icons.arrow_back,
     this.buttonColor,
     this.onPressed,
@@ -22,7 +23,7 @@ class NasStatusMessagePage extends StatelessWidget {
     required this.message,
     this.svg,
     this.svgPackage,
-    this.buttonTitle = 'ফিরে যান',
+    this.buttonTitle,
     this.buttonIcon = Icons.arrow_back,
     this.buttonColor,
     this.onPressed,
@@ -33,7 +34,7 @@ class NasStatusMessagePage extends StatelessWidget {
     required this.message,
     this.svg,
     this.svgPackage,
-    this.buttonTitle = 'ফিরে যান',
+    this.buttonTitle,
     this.buttonIcon = Icons.arrow_back,
     this.buttonColor,
     this.onPressed,
@@ -43,7 +44,7 @@ class NasStatusMessagePage extends StatelessWidget {
   final bool isSuccess;
   final String? svg;
   final String? svgPackage;
-  final String buttonTitle;
+  final String? buttonTitle;
   final IconData? buttonIcon;
   final Color? buttonColor;
   final VoidCallback? onPressed;
@@ -123,7 +124,7 @@ class NasStatusMessagePage extends StatelessWidget {
                         ? Icon(buttonIcon, size: 20, color: Colors.white)
                         : const SizedBox.shrink(),
                     label: Text(
-                      buttonTitle,
+                      buttonTitle ?? NasSdkStrings.goBack,
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
                     ),
                   ),

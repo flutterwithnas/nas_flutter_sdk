@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_colors_custom.dart';
+import 'package:nas_flutter_sdk/core/constant/nas_sdk_strings.dart';
 import 'package:nas_flutter_sdk/core/service/nas_svg_preload.dart';
 import 'package:pinput/pinput.dart';
 
@@ -18,8 +19,8 @@ class NasOtpPageWidget extends StatefulWidget {
   final int resendSeconds;
   final VoidCallback? onResend;
   final ValueChanged<String>? onCompleted;
-  final String title;
-  final String submitText;
+  final String? title;
+  final String? submitText;
   final int pinLength;
   final String? svgAssetPath;
   final String? svgPackage;
@@ -32,8 +33,8 @@ class NasOtpPageWidget extends StatefulWidget {
     this.resendSeconds = 260,
     this.onResend,
     this.onCompleted,
-    this.title = 'ওটিপি ভেরিফিকেশন',
-    this.submitText = 'যাচাই করুন',
+    this.title,
+    this.submitText,
     this.pinLength = 6,
     this.svgAssetPath,
     this.svgPackage,
@@ -118,7 +119,7 @@ class _NasOtpPageWidgetState extends State<NasOtpPageWidget> {
 
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title ?? NasSdkStrings.otpTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -140,7 +141,7 @@ class _NasOtpPageWidgetState extends State<NasOtpPageWidget> {
                   style: themeText.bodyMedium,
                   children: [
                     TextSpan(
-                      text: 'ওটিপি পাঠানো হয়েছে ',
+                      text: NasSdkStrings.otpSentPrefix,
                       style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
                     ),
                     TextSpan(
@@ -198,12 +199,12 @@ class _NasOtpPageWidgetState extends State<NasOtpPageWidget> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('ওটিপি পাননি?', style: themeText.bodyMedium),
+                        Text(NasSdkStrings.otpNotReceived, style: themeText.bodyMedium),
                         const SizedBox(width: 6),
                         GestureDetector(
                           onTap: _onResendTapped,
                           child: Text(
-                            'পুনরায় পাঠান',
+                            NasSdkStrings.otpResend,
                             style: themeText.bodyMedium?.copyWith(color: secondary, fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -221,7 +222,7 @@ class _NasOtpPageWidgetState extends State<NasOtpPageWidget> {
                     backgroundColor: primary,
                     foregroundColor: Colors.white,
                   ),
-                  child: Text(widget.submitText),
+                  child: Text(widget.submitText ?? NasSdkStrings.otpVerify),
                 ),
               ),
               const SizedBox(height: 24),

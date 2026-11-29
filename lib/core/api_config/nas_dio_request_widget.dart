@@ -11,6 +11,7 @@ import 'package:nas_flutter_sdk/core/constant/nas_error_message_page.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_height_width.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_loading_overlay.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_navigation_custom.dart';
+import 'package:nas_flutter_sdk/core/constant/nas_sdk_strings.dart';
 import 'package:nas_flutter_sdk/core/service/nas_svg_preload.dart';
 import 'package:provider/provider.dart';
 
@@ -86,9 +87,14 @@ class NasDioConfig {
   /// Enables or disables request/response logging in [NasDioService].
   static bool enableLogs = true;
 
-  /// Convenience initializer to configure SDK-wide networking behavior and colors in `main()`.
+  /// Active SDK language (`'en'` by default, or `'bd'` for Bengali).
+  static String get language => NasSdkLanguage.current;
+  static set language(String value) => NasSdkLanguage.configure(value);
+
+  /// Convenience initializer to configure SDK-wide networking behavior, language, and colors in `main()`.
   static void init({
     String? baseUrl,
+    String? language,
     Duration? defaultTimeout,
     Color? primaryColor,
     Color? secondaryColor,
@@ -100,6 +106,7 @@ class NasDioConfig {
     bool? enableLogs,
   }) {
     if (baseUrl != null) NasDioConfig.baseUrl = baseUrl;
+    NasSdkLanguage.configure(language);
     if (defaultTimeout != null) NasDioConfig.defaultTimeout = defaultTimeout;
     NasSdkColors.configure(primaryColor: primaryColor, secondaryColor: secondaryColor);
     if (tokenProvider != null) NasDioConfig.tokenProvider = tokenProvider;
@@ -114,6 +121,7 @@ class NasDioConfig {
   static void reset() {
     defaultTimeout = const Duration(seconds: 60);
     baseUrl = null;
+    NasSdkLanguage.reset();
     NasSdkColors.reset();
     tokenProvider = null;
     extraHeadersProvider = null;
@@ -396,7 +404,7 @@ class NasDioService {
       }
 
       if (response == null) {
-        stateMixin?.setApiError(message: 'অনুরোধটি সম্পন্ন হয়নি। দয়া করে পুনরায় চেষ্টা করুন।', notify: notify);
+        stateMixin?.setApiError(message: NasSdkStrings.requestNotCompleted, notify: notify);
         return null;
       }
 
@@ -426,7 +434,7 @@ class NasDioService {
             if (showAlertOnError) {
               showNasMaterialAlert(
                 context: context,
-                title: 'সফল (১০২০১)',
+                title: NasSdkStrings.success201Title,
                 message: msg,
                 svgAssetPath: NasSvgAsset.noticeYellow,
               );
@@ -513,12 +521,12 @@ class NasDioService {
       }
       if (e is StateError) rethrow;
 
-      const fallbackMsg = 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।';
+      final fallbackMsg = NasSdkStrings.fallbackTryAgain;
       stateMixin?.setApiError(message: fallbackMsg, notify: notify);
 
       if (showAlertOnError && context.mounted) {
         if (errorAlertType == NasErrorAlertType.page) {
-          nasPushPage(context, const NasStatusMessagePage.error(message: fallbackMsg));
+          nasPushPage(context, NasStatusMessagePage.error(message: fallbackMsg));
         } else {
           showNasMaterialAlert(context: context, message: fallbackMsg);
         }
@@ -891,7 +899,7 @@ class NasApiConsumer<T extends ChangeNotifier> extends StatelessWidget {
 
         // 2. Error State (handled by default with Retry)
         if (error) {
-          String finalMsg = errText ?? 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।';
+          String finalMsg = errText ?? NasSdkStrings.fallbackTryAgain;
           if (code == 400 && status400Message != null) {
             finalMsg = status400Message!;
           } else if (code == 401 && status401Message != null) {
@@ -960,7 +968,7 @@ class NasDioRequestController extends ChangeNotifier {
 class NasDioErrorHandler {
   /// Standard user-facing message for server errors (500 and higher).
   /// Backend technical details/exceptions are never shown to the end-user.
-  static const String serverErrorMessage = 'দয়া করে পুনরায় চেষ্টা করুন। সাময়িক অসুবিধার জন্য দুঃখিত!';
+  static String get serverErrorMessage => NasSdkStrings.serverErrorMessage;
 
   /// Dispatches per-status and generic error callbacks for a [DioException].
   static void dispatchStatusCallbacks(
@@ -1064,34 +1072,7 @@ class NasDioErrorHandler {
   }
 
   /// Standard default status messages mapped to 10xxx error codes.
-  static const Map<int, String> defaultStatusMessages = {
-    // 200 Series (Success / Created)
-    200: '10200. অনুরোধটি সফল হয়েছে (OK)',
-    201: '10201. সফলভাবে সম্পন্ন বা তৈরি হয়েছে (Created)',
-
-    // 400 Series (Client Errors)
-    400: '10400. দুঃখিত, কাজটি হয়নি। আবার চেষ্টা করুন।',
-    401: '10401. আপনার লগইনের সময় শেষ। আবার লগইন করুন।',
-    402: '10402. এই সেবা পেতে পেমেন্ট করতে হবে।',
-    403: '10403. দুঃখিত, এই পেজে প্রবেশ করা যাচ্ছে না।',
-    404: '10404. দুঃখিত, পেজটি খুঁজে পাওয়া যাচ্ছে না।',
-    405: '10405. দুঃখিত, এই কাজটি এখানে করা যাবে না।',
-    406: '10406. দুঃখিত, কাজটি এখন করা যাচ্ছে না।',
-    408: '10408. অনেক সময় লাগছে। আবার চেষ্টা করুন।',
-    409: '10409. তথ্য বদলে গেছে। পেজ রিফ্রেশ করুন।',
-    410: '10410. দুঃখিত, এই পেজটি আর নেই।',
-    412: '10412. কিছু তথ্য মিলছে না। আবার চেষ্টা করুন।',
-    413: '10413. ফাইলটি অনেক বড়। ছোট ফাইল দিন।',
-    415: '10415. এই ফাইলটি দেওয়া যাবে না। অন্য ফাইল দিন।',
-    422: '10422. তথ্য সঠিক নয়। দেখে আবার দিন।',
-    429: '10429. অনেকবার চেষ্টা হয়েছে। একটু পরে আবার করুন।',
-
-    // 500 Series (Server Errors)
-    500: '10500. $serverErrorMessage',
-    502: '10502. $serverErrorMessage',
-    503: '10503. $serverErrorMessage',
-    504: '10504. $serverErrorMessage',
-  };
+  static Map<int, String> get defaultStatusMessages => NasSdkStrings.defaultStatusMessages;
 
   /// Resolves the final error message with automatic defaults for all status codes.
   static String getErrorMessage(
@@ -1112,7 +1093,7 @@ class NasDioErrorHandler {
     Map<int, String>? customMessages,
     String? fallbackMessage,
   }) {
-    const String defaultUnmatchedMessage = 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।';
+    final String defaultUnmatchedMessage = NasSdkStrings.fallbackTryAgain;
 
     if (error == null) {
       return fallbackMessage ?? defaultUnmatchedMessage;
@@ -1164,12 +1145,12 @@ class NasDioErrorHandler {
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout) {
-      return '10001. সংযোগের সময়সীমা শেষ হয়েছে। আপনার ইন্টারনেট পরীক্ষা করে পুনরায় চেষ্টা করুন।';
+      return NasSdkStrings.connectionTimeoutMessage;
     }
 
     // 7. Connection Error (Offline)
     if (error.type == DioExceptionType.connectionError) {
-      return '10002. ইন্টারনেট সংযোগ পাওয়া যায়নি। দয়া করে সংযোগ পরীক্ষা করুন।';
+      return NasSdkStrings.noInternetMessage;
     }
 
     if (backendMsg != null) {
@@ -1230,7 +1211,7 @@ class NasDioErrorHandler {
         ),
       );
     } else {
-      String title = customTitle ?? 'দুঃখিত!';
+      String title = customTitle ?? NasSdkStrings.sorryExclamation;
       String svgAsset = NasSvgAsset.notice;
 
       showNasMaterialAlert(
@@ -1238,7 +1219,7 @@ class NasDioErrorHandler {
         title: title,
         message: message,
         svgAssetPath: svgAsset,
-        leftButtonText: 'বন্ধ করুন',
+        leftButtonText: NasSdkStrings.close,
         leftButtonPressed: onDismiss,
       );
     }
@@ -1434,7 +1415,7 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
       if (rawResult == null) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'অনুরোধটি সম্পন্ন হয়নি। দয়া করে পুনরায় চেষ্টা করুন।';
+          _errorMessage = NasSdkStrings.requestNotCompleted;
         });
         return;
       }
@@ -1472,7 +1453,7 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।';
+        _errorMessage = NasSdkStrings.fallbackTryAgain;
       });
     }
   }
@@ -1611,42 +1592,32 @@ class NasDioDefaultErrorWidget extends StatelessWidget {
 
     Color badgeColor = Colors.red.shade700;
     Color badgeBg = Colors.red.shade50;
-    String badgeText = status != null ? 'ত্রুটি: 10$status' : 'ত্রুটি';
+    final String badgeText = NasSdkStrings.errorBadge(status);
     String svgAsset = NasSvgAsset.notice;
 
     if (status == 404) {
       badgeColor = Colors.orange.shade800;
       badgeBg = Colors.orange.shade50;
-      badgeText = 'পাওয়া যায়নি: ১০৪০৪';
       svgAsset = NasSvgAsset.noticeYellow;
     } else if (status == 429) {
       badgeColor = Colors.amber.shade900;
       badgeBg = Colors.amber.shade50;
-      badgeText = 'অনুরোধ সীমা: ১০৪২৯';
       svgAsset = NasSvgAsset.noticeYellow;
     } else if (status == 400) {
       badgeColor = Colors.red.shade800;
       badgeBg = Colors.red.shade50;
-      badgeText = 'ভুল অনুরোধ: ১০৪০০';
       svgAsset = NasSvgAsset.notice;
     } else if (status == 401 || status == 403) {
       badgeColor = Colors.blueGrey.shade800;
       badgeBg = Colors.blueGrey.shade50;
-      badgeText = status == 401 ? 'অনুমতি নেই: ১০৪০১' : 'নিষিদ্ধ: ১০৪০৩';
       svgAsset = NasSvgAsset.notice;
     } else if (status == 409 || status == 422) {
       badgeColor = Colors.deepOrange.shade800;
       badgeBg = Colors.deepOrange.shade50;
-      badgeText = status == 409 ? 'বিরোধ: ১০৪০৯' : 'যাচাই ব্যর্থ: ১০৪২২';
       svgAsset = NasSvgAsset.notice;
     } else if (status != null && status >= 500) {
       badgeColor = Colors.red.shade900;
       badgeBg = Colors.red.shade50;
-      badgeText = status == 502
-          ? 'গেটওয়ে সমস্যা: ১০৫০২'
-          : status == 504
-          ? 'গেটওয়ে টাইমআউট: ১০৫০৪'
-          : 'সার্ভার সমস্যা: 10$status';
       svgAsset = NasSvgAsset.notice;
     }
 
@@ -1690,7 +1661,7 @@ class NasDioDefaultErrorWidget extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('পুনরায় চেষ্টা করুন', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                label: Text(NasSdkStrings.tryAgain, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: NasDioConfig.effectivePrimaryColor,
                   foregroundColor: Colors.white,
@@ -1908,9 +1879,9 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
 
       if (widget.showAlertOnError && mounted) {
         if (widget.errorAlertType == NasErrorAlertType.page) {
-          nasPushPage(context, const NasStatusMessagePage.error(message: 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।'));
+          nasPushPage(context, NasStatusMessagePage.error(message: NasSdkStrings.fallbackTryAgain));
         } else {
-          showNasMaterialAlert(context: context, message: 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।');
+          showNasMaterialAlert(context: context, message: NasSdkStrings.fallbackTryAgain);
         }
       }
     }
@@ -2077,9 +2048,9 @@ class NasDioAction {
 
       if (showAlertOnError && context.mounted) {
         if (errorAlertType == NasErrorAlertType.page) {
-          nasPushPage(context, const NasStatusMessagePage.error(message: 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।'));
+          nasPushPage(context, NasStatusMessagePage.error(message: NasSdkStrings.fallbackTryAgain));
         } else {
-          showNasMaterialAlert(context: context, message: 'দুঃখিত! দয়া করে পুনরায় চেষ্টা করুন।।');
+          showNasMaterialAlert(context: context, message: NasSdkStrings.fallbackTryAgain);
         }
       }
       return null;

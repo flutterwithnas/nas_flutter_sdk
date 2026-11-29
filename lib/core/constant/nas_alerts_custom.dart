@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_app_version_checker.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_colors_custom.dart';
 import 'package:nas_flutter_sdk/core/constant/nas_height_width.dart';
+import 'package:nas_flutter_sdk/core/constant/nas_sdk_strings.dart';
 import 'package:nas_flutter_sdk/core/service/nas_svg_preload.dart';
 
 class NasCustomMaterialAlert extends StatelessWidget {
@@ -50,7 +51,7 @@ class NasCustomMaterialAlert extends StatelessWidget {
               child: nasSvgAsset(svgAssetPath ?? NasSvgAsset.notice, package: svgPackage, height: 50, width: 50),
             ),
             Text(
-              title ?? 'দুঃখিত',
+              title ?? NasSdkStrings.sorry,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               textAlign: TextAlign.center,
             ),
@@ -68,7 +69,7 @@ class NasCustomMaterialAlert extends StatelessWidget {
       actions: [
         _buildButton(
           context: context,
-          text: leftButtonText ?? 'বন্ধ করুন',
+          text: leftButtonText ?? NasSdkStrings.close,
           color: leftButtonColor ?? nasRed,
           onPressed: leftButtonPressed,
         ),

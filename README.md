@@ -76,7 +76,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.7
+  nas_flutter_sdk: ^0.0.8
 ```
 
 Then run:
@@ -103,6 +103,9 @@ void main() async {
 
   NasDioConfig.init(
     baseUrl: 'https://api.yourapp.com',   // ← your API base URL
+
+    // Optional: SDK UI & error message language ('en' default, 'bd' for Bengali)
+    language: 'en',
 
     // Optional: set your app's brand colors
     primaryColor: const Color(0xff137547),

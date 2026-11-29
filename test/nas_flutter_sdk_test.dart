@@ -170,8 +170,37 @@ void main() {
     );
 
     expect(find.textContaining('0171xxxxx78', findRichText: true), findsOneWidget);
-    await tester.tap(find.text('যাচাই করুন'));
+    await tester.tap(find.text('Verify'));
     expect(submitted, isTrue);
+
+    controller.dispose();
+  });
+
+  testWidgets('NasDioConfig language switches SDK UI and error messages between en (default) and bd', (tester) async {
+    expect(NasDioConfig.language, NasSdkLanguage.en);
+    expect(NasSdkStrings.sorry, 'Sorry');
+    expect(NasSdkStrings.close, 'Close');
+    expect(NasSdkStrings.goBack, 'Go Back');
+
+    NasDioConfig.init(language: 'bd');
+    expect(NasDioConfig.language, NasSdkLanguage.bd);
+    expect(NasSdkStrings.sorry, 'দুঃখিত');
+    expect(NasSdkStrings.close, 'বন্ধ করুন');
+    expect(NasSdkStrings.goBack, 'ফিরে যান');
+
+    final controller = TextEditingController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasOtpPageWidget(
+          phoneNumber: '01712345678',
+          otpController: controller,
+          onSubmit: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('ওটিপি ভেরিফিকেশন'), findsOneWidget);
+    expect(find.text('যাচাই করুন'), findsOneWidget);
 
     controller.dispose();
   });

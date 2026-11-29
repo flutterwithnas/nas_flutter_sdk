@@ -1,3 +1,8 @@
+## 0.0.8
+
+* Switched all default SDK UI text, alerts, OTP screen, and error messages to English (`'en'`).
+* Added `language` option in `NasDioConfig.init()` to support English (`'en'`, default) and Bengali (`'bd'`).
+
 ## 0.0.7
 
 * Removed support section from README.
