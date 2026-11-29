@@ -390,6 +390,18 @@ If this package saves you time, consider buying me a coffee ☕
 
 ---
 
+## Got a Suggestion?
+
+I built this package to make my own Flutter work easier — and I hope it helps yours too.
+
+If something feels confusing, missing, or could work better, I'd genuinely love to hear from you. No suggestion is too small. Whether it's a new widget, a better API design, a docs fix, or just a "hey, this would be nice" idea — please share it.
+
+👉 [Open an issue on GitHub](https://github.com/flutterwithnas/nas_flutter_sdk/issues) — I read every one.
+
+Thank you for taking the time to use this package. It truly means a lot. 🙏
+
+---
+
 ## License
 
 [MIT License](LICENSE) © 2026 Nas Shihab
