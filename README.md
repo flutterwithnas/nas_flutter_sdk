@@ -380,6 +380,16 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 
 ---
 
+## Support
+
+If this package saves you time, consider buying me a coffee ☕
+
+<a href="https://buymeacoffee.com/nasshihab9q" target="_blank">
+  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="180" />
+</a>
+
+---
+
 ## License
 
 [MIT License](LICENSE) © 2026 Nas Shihab
