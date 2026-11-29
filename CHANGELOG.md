@@ -1,6 +1,6 @@
 ## 0.0.6
 
-* Fixed Buy Me a Coffee button in `README.md` — replaced HTML `<a><img>` with Markdown image-link syntax so it renders correctly on pub.dev.
+* Fixed Buy Me a Coffee button not showing on pub.dev.
 
 ## 0.0.5
 
