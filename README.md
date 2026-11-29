@@ -384,9 +384,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 
 If this package saves you time, consider buying me a coffee ☕
 
-<a href="https://buymeacoffee.com/nasshihab9q" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="180" />
-</a>
+[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/nasshihab9q)
 
 ---
 
