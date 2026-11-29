@@ -41,13 +41,9 @@ class ExampleHomePage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const NasAppVersionDetails(fontSize: 12),
+            const NasAppVersionChecker(fontSize: 12),
             nasHeight16(),
-            NasDioActionButton(
-              text: 'Call Sample API',
-              action: (ctx) async => null,
-              onSuccess: (_) {},
-            ),
+            NasDioActionButton(text: 'Call Sample API', action: (ctx) async => null, onSuccess: (_) {}),
             nasHeight12(),
             ElevatedButton(
               onPressed: () {

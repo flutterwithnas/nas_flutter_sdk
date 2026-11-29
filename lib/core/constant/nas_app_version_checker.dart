@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-class NasAppVersionDetails extends StatelessWidget {
-  const NasAppVersionDetails({super.key, this.fontColor = Colors.blueGrey, this.fontSize = 8});
+class NasAppVersionChecker extends StatelessWidget {
+  const NasAppVersionChecker({super.key, this.fontColor = Colors.blueGrey, this.fontSize = 8});
 
   final Color fontColor;
   final double fontSize;

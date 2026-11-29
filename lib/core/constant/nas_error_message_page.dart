@@ -87,7 +87,7 @@ class NasStatusMessagePage extends StatelessWidget {
                   nasHeight5(),
                   const Align(
                     alignment: Alignment.bottomCenter,
-                    child: NasAppVersionDetails(fontColor: Colors.grey),
+                    child: NasAppVersionChecker(fontColor: Colors.grey),
                   ),
                   nasHeight15(),
 

@@ -1,8 +1,22 @@
 # nas_flutter_sdk
 
-A practical Flutter SDK for **Dio-based API networking**, **Provider state management**, **global loading overlays**, **OTP verification**, **alerts/status pages**, **navigation**, and **UI helpers** — designed to drop into any Flutter app with minimal boilerplate.
+**Make Flutter API calls effortlessly.** One function call (`nasExecuteApi`) handles your auth token, global loading overlay, multipart files, HTTP status codes, and error alerts automatically — alongside ready-to-use Provider state helpers, OTP verification, alerts, status pages, navigation, and UI helpers.
 
 All public symbols use a `Nas` / `nas_` prefix so you can safely adopt the SDK alongside existing project code without naming conflicts.
+
+### Why `nas_flutter_sdk`?
+
+Instead of writing repetitive `try / catch`, `Dio` headers, token lookup, loading dialogs, and error popups on every screen:
+
+```dart
+// One call handles auth token, global loader, error alerts, and success handling:
+await nasExecuteApi(
+  context,
+  endpoint: '/profile/update',
+  body: {'name': 'Nas Shihab'},
+  onSuccess: (data) => debugPrint('Updated: $data'),
+);
+```
 
 ---
 

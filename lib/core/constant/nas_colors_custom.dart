@@ -48,31 +48,8 @@ Color nasSecondaryColor([BuildContext? context]) {
   return NasSdkColors.effectiveSecondary;
 }
 
-Color nasPrimaryColorAccent(BuildContext context) {
-  return NasSdkColors.primaryColor != null
-      ? NasSdkColors.primaryColor!.withValues(alpha: 0.15)
-      : nasGreenAccent;
-}
-
-Color nasSecondaryColorAccent(BuildContext context) {
-  return NasSdkColors.secondaryColor != null
-      ? NasSdkColors.secondaryColor!.withValues(alpha: 0.15)
-      : nasBlueAccent;
-}
-
-Color nasGreen = nasDefaultPrimaryColor;
-const Color nasGreenAccent = Color(0xffd2f6e1);
-
-const Color nasBlue = nasDefaultSecondaryColor;
-const Color nasBlueAccent = Color(0xffb2f3ff);
-
+const Color nasGreen = nasDefaultPrimaryColor;
 const Color nasRed = Color(0xff8d001b);
-const Color nasRedAccent = Color(0xffffccd5);
-
-const Color nasYellow = Color(0xffe3bb00);
-const Color nasYellowAccent = Color(0xfffdf8e1);
-
-const Color nasPurple = Colors.purple;
 
 TextTheme nasTextTheme(BuildContext context) {
   return Theme.of(context).textTheme;

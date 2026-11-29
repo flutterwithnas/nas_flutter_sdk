@@ -43,16 +43,11 @@ class NasCustomMaterialAlert extends StatelessWidget {
           children: [
             Align(
               alignment: AlignmentGeometry.centerRight,
-              child: NasAppVersionDetails(fontColor: Colors.grey.shade400),
+              child: NasAppVersionChecker(fontColor: Colors.grey.shade400),
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: nasSvgAsset(
-                svgAssetPath ?? NasSvgAsset.notice,
-                package: svgPackage,
-                height: 50,
-                width: 50,
-              ),
+              child: nasSvgAsset(svgAssetPath ?? NasSvgAsset.notice, package: svgPackage, height: 50, width: 50),
             ),
             Text(
               title ?? 'দুঃখিত',
