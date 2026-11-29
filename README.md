@@ -7,6 +7,10 @@
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/></a>
 </p>
 
+<p align="center">
+  <a href="https://buymeacoffee.com/nasshihab9q"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="140"/></a>
+</p>
+
 > **Stop writing the same boilerplate on every screen.**  
 > `nas_flutter_sdk` gives you a single function call for API requests — with auth tokens, loading overlays, error alerts, and status pages handled automatically.
 
@@ -382,9 +386,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 
 ## Support
 
-If this package saves you time, consider buying me a coffee ☕
-
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/nasshihab9q)
+If this package saves you time, consider buying me a coffee ☕ — [buymeacoffee.com/nasshihab9q](https://buymeacoffee.com/nasshihab9q)
 
 ---
 
