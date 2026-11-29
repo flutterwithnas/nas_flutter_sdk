@@ -1,3 +1,7 @@
+## 0.0.7
+
+* Removed support section from README.
+
 ## 0.0.6
 
 * Fixed Buy Me a Coffee button not showing on pub.dev.
