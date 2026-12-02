@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.8
+  nas_flutter_sdk: ^0.0.9
 ```
 
 Or use a local path while developing:
@@ -49,6 +49,7 @@ void main() async {
   // Configure SDK networking, colors & behavior once for the entire app
   NasDioConfig.init(
     baseUrl: 'https://api.example.com/v1',
+    language: 'en', // 'en' (default) or 'bd' for Bengali
     defaultTimeout: const Duration(seconds: 45),
     // Optional: pass your app's primary & secondary colors (omit to use SDK defaults from nas_colors_custom.dart)
     primaryColor: const Color(0xff137547),
@@ -61,7 +62,12 @@ void main() async {
     tokenProvider: () async =>
         await const FlutterSecureStorage().read(key: 'access_token') ??
         await const FlutterSecureStorage().read(key: 'token'),
-    // Handle HTTP 401 globally
+    // Optional: customize which status codes / response payloads count as unauthorized
+    unauthorizedStatusCodes: const {401, 419},
+    isUnauthorizedResponse: (statusCode, responseData) {
+      return responseData is Map && responseData['message'] == 'Token expired';
+    },
+    // Handle unauthorized responses globally
     onUnauthorized: (context, responseData) {
       nasPushAndRemoveAll(context, const LoginPage());
     },

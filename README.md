@@ -76,7 +76,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.8
+  nas_flutter_sdk: ^0.0.9
 ```
 
 Then run:
@@ -89,7 +89,7 @@ flutter pub get
 
 ### Step 2 — Initialize in `main.dart`
 
-Call `NasDioConfig.init()` **once** at startup. This is where you set your API base URL, colors, and 401 (unauthorized) handler.
+Call `NasDioConfig.init()` **once** at startup. This is where you set your API base URL, language, colors, and unauthorized handler.
 
 ```dart
 import 'package:flutter/material.dart';
@@ -114,7 +114,13 @@ void main() async {
     // Optional: inject extra headers on every request
     extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
 
-    // Optional: handle 401 Unauthorized (e.g. go to login screen)
+    // Optional: treat additional status codes (e.g. 419) or 200 payloads as unauthorized
+    unauthorizedStatusCodes: const {401, 419},
+    isUnauthorizedResponse: (statusCode, responseData) {
+      return responseData is Map && responseData['message'] == 'Token expired';
+    },
+
+    // Optional: handle unauthorized responses (e.g. go to login screen)
     onUnauthorized: (context, responseData) {
       Navigator.pushReplacementNamed(context, '/login');
     },
@@ -355,7 +361,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 
 | Symbol | Type | Description |
 |---|---|---|
-| `NasDioConfig.init()` | Setup | Configure base URL, colors, headers, 401 handler |
+| `NasDioConfig.init()` | Setup | Configure base URL, language, colors, headers, unauthorized rules |
 | `nasExecuteApi()` | Function | Imperative API call with auto token + loader + alerts |
 | `NasDioService` | Class | Low-level Dio wrapper (GET / POST / PUT / DELETE / multipart) |
 | `NasApiStateMixin` | Mixin | Adds `executeApi()` + loading/success/error states to any `ChangeNotifier` |

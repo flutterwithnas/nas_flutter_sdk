@@ -73,9 +73,33 @@ class NasDioConfig {
   /// Per-request `customHeaders` override values returned by this provider.
   static Future<Map<String, String>> Function()? extraHeadersProvider;
 
-  /// Optional callback executed when a request returns HTTP 401 Unauthorized.
+  /// Optional callback executed when a request is considered unauthorized.
   /// Typically clears local credentials and navigates to the login/welcome screen.
+  ///
+  /// Triggered whenever [isUnauthorized] returns `true` (HTTP `401` by default,
+  /// or any custom status code / response body matched by [unauthorizedStatusCodes]
+  /// or [isUnauthorizedResponse]).
   static FutureOr<void> Function(BuildContext context, dynamic responseData)? onUnauthorized;
+
+  /// HTTP status codes treated as unauthorized (defaults to `{401}`).
+  /// Add extra codes such as `{401, 419}` when your backend uses non-401 codes.
+  static Set<int> unauthorizedStatusCodes = const {401};
+
+  /// Optional predicate to dynamically determine if a response is unauthorized
+  /// based on its [statusCode] and decoded [responseData] (including HTTP `200`
+  /// responses that carry a token-expired/invalid payload).
+  static bool Function(int? statusCode, dynamic responseData)? isUnauthorizedResponse;
+
+  /// Returns `true` if the given [statusCode] and [responseData] should trigger [onUnauthorized].
+  static bool isUnauthorized(int? statusCode, dynamic responseData) {
+    if (statusCode != null && unauthorizedStatusCodes.contains(statusCode)) {
+      return true;
+    }
+    if (isUnauthorizedResponse != null) {
+      return isUnauthorizedResponse!(statusCode, responseData);
+    }
+    return false;
+  }
 
   /// Optional status validator passed to Dio `BaseOptions.validateStatus`.
   /// Defaults to `status != null && (status == 200 || status == 201)`.
@@ -101,6 +125,8 @@ class NasDioConfig {
     Future<String?> Function()? tokenProvider,
     Future<Map<String, String>> Function()? extraHeadersProvider,
     FutureOr<void> Function(BuildContext context, dynamic responseData)? onUnauthorized,
+    Set<int>? unauthorizedStatusCodes,
+    bool Function(int? statusCode, dynamic responseData)? isUnauthorizedResponse,
     bool Function(int? statusCode)? validateStatus,
     List<Interceptor>? interceptors,
     bool? enableLogs,
@@ -112,6 +138,8 @@ class NasDioConfig {
     if (tokenProvider != null) NasDioConfig.tokenProvider = tokenProvider;
     if (extraHeadersProvider != null) NasDioConfig.extraHeadersProvider = extraHeadersProvider;
     if (onUnauthorized != null) NasDioConfig.onUnauthorized = onUnauthorized;
+    if (unauthorizedStatusCodes != null) NasDioConfig.unauthorizedStatusCodes = unauthorizedStatusCodes;
+    if (isUnauthorizedResponse != null) NasDioConfig.isUnauthorizedResponse = isUnauthorizedResponse;
     if (validateStatus != null) NasDioConfig.validateStatus = validateStatus;
     if (interceptors != null) NasDioConfig.interceptors = interceptors;
     if (enableLogs != null) NasDioConfig.enableLogs = enableLogs;
@@ -126,6 +154,8 @@ class NasDioConfig {
     tokenProvider = null;
     extraHeadersProvider = null;
     onUnauthorized = null;
+    unauthorizedStatusCodes = const {401};
+    isUnauthorizedResponse = null;
     validateStatus = null;
     interceptors = [];
     enableLogs = true;
@@ -278,33 +308,82 @@ class NasDioService {
     // 3. Execute
     try {
       final upperMethod = method.toUpperCase();
+      final Response response;
       switch (upperMethod) {
         case 'GET':
-          return await dio.get(
+          response = await dio.get(
             endpoint,
             queryParameters: queryParameters,
             options: options,
             onReceiveProgress: onReceiveProgress,
           );
         case 'PUT':
-          return await dio.put(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
+          response = await dio.put(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
         case 'PATCH':
-          return await dio.patch(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
+          response = await dio.patch(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
         case 'DELETE':
-          return await dio.delete(endpoint, data: finalData, options: options);
+          response = await dio.delete(endpoint, data: finalData, options: options);
         case 'POST':
         default:
-          return await dio.post(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
+          response = await dio.post(endpoint, data: finalData, options: options, onReceiveProgress: onReceiveProgress);
       }
+
+      if (NasDioConfig.isUnauthorized(response.statusCode, response.data)) {
+        if (context.mounted) {
+          await handleUnauthorizedIfNeeded(
+            context,
+            statusCode: response.statusCode,
+            data: response.data,
+            requestOptions: response.requestOptions,
+          );
+        }
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          type: DioExceptionType.badResponse,
+          message: 'Unauthorized response (${response.statusCode})',
+        );
+      }
+
+      return response;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401 && context.mounted) {
-        await handleUnauthorized(context, e.response?.data);
+      if (context.mounted) {
+        await handleUnauthorizedIfNeeded(
+          context,
+          statusCode: e.response?.statusCode,
+          data: e.response?.data,
+          requestOptions: e.requestOptions,
+        );
       }
       rethrow;
     }
   }
 
-  /// Handles 401 Token Expiration
+  static const String _unauthorizedHandledKey = '_nasUnauthorizedHandled';
+
+  /// Checks [NasDioConfig.isUnauthorized] and invokes [handleUnauthorized] at most
+  /// once per request. Returns `true` if the response was unauthorized.
+  static Future<bool> handleUnauthorizedIfNeeded(
+    BuildContext context, {
+    required int? statusCode,
+    required dynamic data,
+    RequestOptions? requestOptions,
+  }) async {
+    if (!NasDioConfig.isUnauthorized(statusCode, data)) return false;
+
+    final alreadyHandled = requestOptions?.extra[_unauthorizedHandledKey] == true;
+    if (!alreadyHandled) {
+      if (requestOptions != null) {
+        requestOptions.extra[_unauthorizedHandledKey] = true;
+      }
+      if (context.mounted) {
+        await handleUnauthorized(context, data);
+      }
+    }
+    return true;
+  }
+
+  /// Handles unauthorized responses (401 by default, or custom status/payload rules).
   static Future<void> handleUnauthorized(BuildContext context, dynamic responseData) async {
     if (NasDioConfig.onUnauthorized != null) {
       await NasDioConfig.onUnauthorized!(context, responseData);
@@ -408,6 +487,21 @@ class NasDioService {
         return null;
       }
 
+      if (context.mounted &&
+          await NasDioService.handleUnauthorizedIfNeeded(
+            context,
+            statusCode: response.statusCode,
+            data: response.data,
+            requestOptions: response.requestOptions,
+          )) {
+        stateMixin?.setApiError(
+          message: NasSdkStrings.defaultStatusMessages[401] ?? NasSdkStrings.fallbackTryAgain,
+          code: response.statusCode,
+          notify: notify,
+        );
+        return null;
+      }
+
       stateMixin?.setApiSuccess(code: response.statusCode, notify: notify);
 
       if (response.statusCode == 200) {
@@ -455,6 +549,14 @@ class NasDioService {
       }
 
       final code = e.response?.statusCode;
+      final unauthorizedHandled = context.mounted
+          ? await NasDioService.handleUnauthorizedIfNeeded(
+              context,
+              statusCode: code,
+              data: e.response?.data,
+              requestOptions: e.requestOptions,
+            )
+          : NasDioConfig.isUnauthorized(code, e.response?.data);
 
       NasDioErrorHandler.dispatchStatusCallbacks(
         e,
@@ -493,7 +595,7 @@ class NasDioService {
 
       stateMixin?.setApiError(message: msg, code: code, exception: e, notify: notify);
 
-      if (showAlertOnError && context.mounted) {
+      if (showAlertOnError && context.mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
         NasDioErrorHandler.showDefaultErrorAlert(
           context,
           error: e,
@@ -1421,6 +1523,23 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
       }
 
       final dynamic responseData = rawResult is Response ? rawResult.data : rawResult;
+      final int? statusCode = rawResult is Response ? rawResult.statusCode : null;
+      final RequestOptions? reqOptions = rawResult is Response ? rawResult.requestOptions : null;
+
+      if (await NasDioService.handleUnauthorizedIfNeeded(
+        context,
+        statusCode: statusCode,
+        data: responseData,
+        requestOptions: reqOptions,
+      )) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _errorMessage = NasSdkStrings.defaultStatusMessages[401] ?? NasSdkStrings.fallbackTryAgain;
+        });
+        return;
+      }
+      if (!mounted) return;
 
       final T parsedData;
       if (widget.fromJson != null) {
@@ -1447,7 +1566,7 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
       widget.onSuccess?.call(parsedData);
     } on DioException catch (e) {
       if (!mounted) return;
-      _handleDioError(e);
+      await _handleDioError(e);
     } catch (e, stackTrace) {
       NasDioService._log('NasDioRequestWidget Error: $e\n$stackTrace');
       if (!mounted) return;
@@ -1458,7 +1577,15 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
     }
   }
 
-  void _handleDioError(DioException error) {
+  Future<void> _handleDioError(DioException error) async {
+    final unauthorizedHandled = await NasDioService.handleUnauthorizedIfNeeded(
+      context,
+      statusCode: error.response?.statusCode,
+      data: error.response?.data,
+      requestOptions: error.requestOptions,
+    );
+    if (!mounted) return;
+
     NasDioErrorHandler.dispatchStatusCallbacks(
       error,
       onError: widget.onError,
@@ -1498,7 +1625,7 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
       _errorMessage = resolvedMessage;
     });
 
-    if (widget.showErrorDialog && mounted) {
+    if (widget.showErrorDialog && mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
       NasDioErrorHandler.showDefaultErrorAlert(
         context,
         error: error,
@@ -1819,6 +1946,15 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
       }
 
       if (response != null && mounted) {
+        if (await NasDioService.handleUnauthorizedIfNeeded(
+          context,
+          statusCode: response.statusCode,
+          data: response.data,
+          requestOptions: response.requestOptions,
+        )) {
+          return;
+        }
+        if (!mounted) return;
         if (response.statusCode == 200) {
           widget.onStatus200?.call(response);
         } else if (response.statusCode == 201) {
@@ -1832,6 +1968,15 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
       } else if (mounted) {
         setState(() => _isLocalLoading = false);
       }
+
+      final unauthorizedHandled = mounted
+          ? await NasDioService.handleUnauthorizedIfNeeded(
+              context,
+              statusCode: e.response?.statusCode,
+              data: e.response?.data,
+              requestOptions: e.requestOptions,
+            )
+          : NasDioConfig.isUnauthorized(e.response?.statusCode, e.response?.data);
 
       NasDioErrorHandler.dispatchStatusCallbacks(
         e,
@@ -1850,7 +1995,7 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
         onStatus504: widget.onStatus504,
       );
 
-      if (widget.showAlertOnError && mounted) {
+      if (widget.showAlertOnError && mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
         NasDioErrorHandler.showDefaultErrorAlert(
           context,
           error: e,
@@ -1987,6 +2132,15 @@ class NasDioAction {
       }
 
       if (response != null && context.mounted) {
+        if (await NasDioService.handleUnauthorizedIfNeeded(
+          context,
+          statusCode: response.statusCode,
+          data: response.data,
+          requestOptions: response.requestOptions,
+        )) {
+          return null;
+        }
+        if (!context.mounted) return null;
         if (response.statusCode == 200) {
           onStatus200?.call(response);
         } else if (response.statusCode == 201) {
@@ -2002,6 +2156,15 @@ class NasDioAction {
       if (showGlobalLoader) {
         NasGlobalLoader.hide();
       }
+
+      final unauthorizedHandled = context.mounted
+          ? await NasDioService.handleUnauthorizedIfNeeded(
+              context,
+              statusCode: e.response?.statusCode,
+              data: e.response?.data,
+              requestOptions: e.requestOptions,
+            )
+          : NasDioConfig.isUnauthorized(e.response?.statusCode, e.response?.data);
 
       NasDioErrorHandler.dispatchStatusCallbacks(
         e,
@@ -2020,7 +2183,7 @@ class NasDioAction {
         onStatus504: onStatus504,
       );
 
-      if (showAlertOnError && context.mounted) {
+      if (showAlertOnError && context.mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
         NasDioErrorHandler.showDefaultErrorAlert(
           context,
           error: e,

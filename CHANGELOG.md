@@ -1,3 +1,10 @@
+## 0.0.9
+
+* Added dynamic unauthorized response detection in `NasDioConfig.init()`:
+  * `unauthorizedStatusCodes` (defaults to `{401}`) to support custom status codes like `419`.
+  * `isUnauthorizedResponse` callback to detect unauthorized responses from any status code or response payload (including HTTP `200` responses with expired/invalid token messages).
+* Skipped redundant default error alerts when `onUnauthorized` handles the session expiration.
+
 ## 0.0.8
 
 * Switched all default SDK UI text, alerts, OTP screen, and error messages to English (`'en'`).

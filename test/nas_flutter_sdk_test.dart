@@ -204,4 +204,70 @@ void main() {
 
     controller.dispose();
   });
+
+  testWidgets('onUnauthorized triggers for custom status codes (e.g. 419) and HTTP 200 expired payloads', (
+    tester,
+  ) async {
+    var unauthorizedCalls = 0;
+    dynamic lastUnauthorizedData;
+    var successCalled = false;
+
+    NasDioConfig.init(
+      unauthorizedStatusCodes: const {401, 419},
+      isUnauthorizedResponse: (statusCode, responseData) {
+        return responseData is Map && responseData['message'] == 'Token expired';
+      },
+      onUnauthorized: (context, responseData) {
+        unauthorizedCalls++;
+        lastUnauthorizedData = responseData;
+      },
+    );
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: NasLoadingOverlay.builder,
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    // 1. Custom status code 419 via DioException
+    final req419 = RequestOptions(path: '/test-419');
+    await nasExecuteApi(
+      capturedContext,
+      request: () async => throw DioException(
+        requestOptions: req419,
+        response: Response(requestOptions: req419, statusCode: 419, data: {'error': 'csrf_or_token_expired'}),
+        type: DioExceptionType.badResponse,
+      ),
+      onSuccess: (_) => successCalled = true,
+    );
+    await tester.pump();
+
+    expect(unauthorizedCalls, 1);
+    expect(lastUnauthorizedData, {'error': 'csrf_or_token_expired'});
+    expect(successCalled, isFalse);
+
+    // 2. HTTP 200 with token-expired payload
+    final req200 = RequestOptions(path: '/test-200-expired');
+    await nasExecuteApi(
+      capturedContext,
+      request: () async => Response(
+        requestOptions: req200,
+        statusCode: 200,
+        data: {'status': false, 'message': 'Token expired'},
+      ),
+      onSuccess: (_) => successCalled = true,
+    );
+    await tester.pump();
+
+    expect(unauthorizedCalls, 2);
+    expect(lastUnauthorizedData, {'status': false, 'message': 'Token expired'});
+    expect(successCalled, isFalse);
+  });
 }

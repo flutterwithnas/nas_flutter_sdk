@@ -7,8 +7,16 @@ void main() async {
 
   NasDioConfig.init(
     baseUrl: 'https://api.example.com',
+    language: 'en',
     primaryColor: const Color(0xff137547),
     secondaryColor: const Color(0xff00607a),
+    unauthorizedStatusCodes: const {401, 419},
+    isUnauthorizedResponse: (statusCode, responseData) {
+      return responseData is Map && responseData['message'] == 'Token expired';
+    },
+    onUnauthorized: (context, responseData) {
+      // Navigate to login screen
+    },
   );
 
   runApp(const ExampleApp());
