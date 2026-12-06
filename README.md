@@ -112,7 +112,7 @@ void main() async {
 > **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
 
 <details>
-<summary>Optional: Full <code>NasDioConfig.init()</code> options (language, colors, headers, dynamic unauthorized)</summary>
+<summary>⚙️ <strong>Optional: Full <code>NasDioConfig.init()</code> options (language, colors, headers, dynamic unauthorized)</strong></summary>
 
 ```dart
 NasDioConfig.init(
@@ -302,7 +302,7 @@ nasPushPage(
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/otp_page.png" width="220" alt="OTP Verification Page" /> |
 
 <details>
-<summary>Optional: Custom OTP text &amp; resend labels</summary>
+<summary>⚙️ <strong>Optional: Custom OTP text &amp; resend labels</strong></summary>
 
 ```dart
 NasOtpPageWidget(
