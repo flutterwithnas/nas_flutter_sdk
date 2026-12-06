@@ -1,6 +1,6 @@
 name: nas_flutter_sdk
 description: "Shared Flutter SDK containing reusable widgets and UI helpers."
-version: 0.0.9
+version: 0.0.10
 homepage: https://github.com/flutterwithnas/nas_flutter_sdk
 repository: https://github.com/flutterwithnas/nas_flutter_sdk
 issue_tracker: https://github.com/flutterwithnas/nas_flutter_sdk/issues

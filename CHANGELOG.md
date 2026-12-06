@@ -1,3 +1,8 @@
+## 0.0.10
+
+* Added optional `otpSentStartText`, `otpSentEndText`, `customSubtitle`, `subtitleWidget`, `notReceivedText`, and `resendText` customization parameters to `NasOtpPageWidget`.
+* Updated documentation with inline widget screenshots, a bundled SVG gallery preview, and complete public API coverage.
+
 ## 0.0.9
 
 * Added dynamic unauthorized response detection in `NasDioConfig.init()`:
