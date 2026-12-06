@@ -1,0 +1,48 @@
+## 0.0.9
+
+* Added dynamic unauthorized response detection in `NasDioConfig.init()`:
+  * `unauthorizedStatusCodes` (defaults to `{401}`) to support custom status codes like `419`.
+  * `isUnauthorizedResponse` callback to detect unauthorized responses from any status code or response payload (including HTTP `200` responses with expired/invalid token messages).
+* Skipped redundant default error alerts when `onUnauthorized` handles the session expiration.
+
+## 0.0.8
+
+* Switched all default SDK UI text, alerts, OTP screen, and error messages to English (`'en'`).
+* Added `language` option in `NasDioConfig.init()` to support English (`'en'`, default) and Bengali (`'bd'`).
+
+## 0.0.7
+
+* Removed support section from README.
+
+## 0.0.6
+
+* Fixed Buy Me a Coffee button not showing on pub.dev.
+
+## 0.0.5
+
+* Completely rewrote `README.md` to be more user-friendly and beginner-accessible.
+* Added a "Before / After" comparison showing the boilerplate problem this SDK solves.
+* Added a 4-step Getting Started guide (install → init → wrap MaterialApp → first API call).
+* Added a full Public API Reference table listing every symbol, its type, and purpose.
+* Added pub.dev, publisher, issues, and license badges.
+* Added a Buy Me a Coffee support link.
+* Added a humble "Got a Suggestion?" section linking to GitHub Issues.
+* Extended `nasHeightXX()` / `nasWidthXX()` spacing helpers from 30 up to 60.
+* Cleaned unused color constants from `nas_colors_custom.dart`.
+* Added `doc/screenshots/` with error popup, error page, and success page PNG previews.
+
+## 0.0.4
+
+* Removed private GitHub repository links from `pubspec.yaml` and `EXAMPLES.md`.
+
+## 0.0.3
+
+* Updated `README.md` installation version to `^0.0.3`.
+
+## 0.0.2
+
+* Updated `README.md` with `pub.dev` installation instructions.
+
+## 0.0.1
+
+* Initial SDK release with `NasDioConfig`, `NasDioService`, `nasExecuteApi`, `NasApiStateMixin`, `NasApiConsumer`, `NasDioRequestWidget`, `NasDioActionButton`, `NasDioAction`, `NasGlobalLoader` / `NasLoadingOverlay`, `NasCustomMaterialAlert`, `NasStatusMessagePage`, `NasOtpPageWidget`, `NasAppVersionDetails`, `NasSdkColors`, navigation/spacing/color helpers, and bundled SVG/Lottie assets.

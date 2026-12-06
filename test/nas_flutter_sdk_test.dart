@@ -1,0 +1,311 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nas_flutter_sdk/nas_flutter_sdk.dart';
+
+void main() {
+  setUp(() {
+    NasDioConfig.reset();
+    NasGlobalLoader.customLoaderBuilder = null;
+  });
+
+  tearDown(() {
+    NasGlobalLoader.hide();
+    NasGlobalLoader.customLoaderBuilder = null;
+    NasDioConfig.reset();
+  });
+
+  test('NasDioConfig.init configures baseUrl, timeout, primaryColor, and secondaryColor with SDK defaults', () {
+    expect(NasDioConfig.effectivePrimaryColor, nasDefaultPrimaryColor);
+    expect(NasDioConfig.effectiveSecondaryColor, nasDefaultSecondaryColor);
+    expect(nasPrimaryColor(), nasDefaultPrimaryColor);
+    expect(nasSecondaryColor(), nasDefaultSecondaryColor);
+
+    NasDioConfig.init(
+      baseUrl: 'https://api.example.com',
+      defaultTimeout: const Duration(seconds: 25),
+      primaryColor: Colors.teal,
+      secondaryColor: Colors.orange,
+      enableLogs: false,
+    );
+
+    final dio = NasDioService.createDio();
+    expect(dio.options.baseUrl, 'https://api.example.com');
+    expect(dio.options.connectTimeout, const Duration(seconds: 25));
+    expect(NasDioConfig.effectivePrimaryColor, Colors.teal);
+    expect(NasDioConfig.effectiveSecondaryColor, Colors.orange);
+    expect(nasPrimaryColor(), Colors.teal);
+    expect(nasSecondaryColor(), Colors.orange);
+
+    final overrideDio = NasDioService.createDio(customBaseUrl: 'https://v2.example.com');
+    expect(overrideDio.options.baseUrl, 'https://v2.example.com');
+  });
+
+  testWidgets('NasDioService.sendRequest throws StateError when baseUrl is missing for relative endpoint', (
+    tester,
+  ) async {
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    await expectLater(
+      NasDioService.sendRequest(capturedContext, endpoint: '/users'),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+  test('nasResolveAssetPackage resolves nas_flutter_sdk for bundled assets and null for app assets', () {
+    expect(nasResolveAssetPackage(NasSvgAsset.notice), nasFlutterSdkPackage);
+    expect(nasResolveAssetPackage('assets/svg/app_custom.svg'), isNull);
+    expect(nasResolveAssetPackage('assets/svg/app_custom.svg', package: 'my_app'), 'my_app');
+  });
+
+  testWidgets('NasLoadingOverlay.builder displays loader when NasGlobalLoader.show is called', (tester) async {
+    NasGlobalLoader.customLoaderBuilder = (_, message) => Text(message ?? 'Loading...');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: NasLoadingOverlay.builder,
+        home: const Scaffold(body: Text('Home')),
+      ),
+    );
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Saving...'), findsNothing);
+
+    NasGlobalLoader.show('Saving...');
+    await tester.pump();
+
+    expect(find.text('Saving...'), findsOneWidget);
+
+    NasGlobalLoader.hide();
+    await tester.pump();
+
+    expect(find.text('Saving...'), findsNothing);
+  });
+
+  testWidgets('NasGlobalLoader.show falls back to root Overlay when MaterialApp.builder is omitted', (tester) async {
+    NasGlobalLoader.customLoaderBuilder = (_, message) => Text(message ?? 'Fallback Loader');
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const Text('No Builder Home');
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(NasGlobalLoader.hasMountedHost, isFalse);
+
+    NasGlobalLoader.show('Fallback Active', capturedContext);
+    await tester.pump();
+
+    expect(find.text('Fallback Active'), findsOneWidget);
+
+    NasGlobalLoader.hide();
+    await tester.pump();
+
+    expect(find.text('Fallback Active'), findsNothing);
+  });
+
+  testWidgets('nasExecuteApi completes with request callback and hides loader', (tester) async {
+    NasGlobalLoader.customLoaderBuilder = (_, message) => const Text('API Loading');
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: NasLoadingOverlay.builder,
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    dynamic successData;
+    final res = await nasExecuteApi(
+      capturedContext,
+      request: () async => Response(
+        requestOptions: RequestOptions(path: '/test'),
+        statusCode: 200,
+        data: {'ok': true},
+      ),
+      onSuccess: (data) => successData = data,
+    );
+    await tester.pump();
+
+    expect(res?.statusCode, 200);
+    expect(successData, {'ok': true});
+    expect(find.text('API Loading'), findsNothing);
+  });
+
+  testWidgets('NasOtpPageWidget renders masked phone number and triggers onSubmit', (tester) async {
+    final controller = TextEditingController();
+    var submitted = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasOtpPageWidget(
+          phoneNumber: '01712345678',
+          otpController: controller,
+          onSubmit: () => submitted = true,
+        ),
+      ),
+    );
+
+    expect(find.textContaining('0171xxxxx78', findRichText: true), findsOneWidget);
+    await tester.tap(find.text('Verify'));
+    expect(submitted, isTrue);
+
+    controller.dispose();
+  });
+
+  testWidgets('NasDioConfig language switches SDK UI and error messages between en (default) and bd', (tester) async {
+    expect(NasDioConfig.language, NasSdkLanguage.en);
+    expect(NasSdkStrings.sorry, 'Sorry');
+    expect(NasSdkStrings.close, 'Close');
+    expect(NasSdkStrings.goBack, 'Go Back');
+
+    NasDioConfig.init(language: 'bd');
+    expect(NasDioConfig.language, NasSdkLanguage.bd);
+    expect(NasSdkStrings.sorry, 'দুঃখিত');
+    expect(NasSdkStrings.close, 'বন্ধ করুন');
+    expect(NasSdkStrings.goBack, 'ফিরে যান');
+
+    final controller = TextEditingController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasOtpPageWidget(
+          phoneNumber: '01712345678',
+          otpController: controller,
+          onSubmit: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('ওটিপি ভেরিফিকেশন'), findsOneWidget);
+    expect(find.text('যাচাই করুন'), findsOneWidget);
+
+    controller.dispose();
+  });
+
+  testWidgets('onUnauthorized triggers for custom status codes (e.g. 419) and HTTP 200 expired payloads', (
+    tester,
+  ) async {
+    var unauthorizedCalls = 0;
+    dynamic lastUnauthorizedData;
+    var successCalled = false;
+
+    NasDioConfig.init(
+      unauthorizedStatusCodes: const {401, 419},
+      isUnauthorizedResponse: (statusCode, responseData) {
+        return responseData is Map && responseData['message'] == 'Token expired';
+      },
+      onUnauthorized: (context, responseData) {
+        unauthorizedCalls++;
+        lastUnauthorizedData = responseData;
+      },
+    );
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: NasLoadingOverlay.builder,
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    // 1. Custom status code 419 via DioException
+    final req419 = RequestOptions(path: '/test-419');
+    await nasExecuteApi(
+      capturedContext,
+      request: () async => throw DioException(
+        requestOptions: req419,
+        response: Response(requestOptions: req419, statusCode: 419, data: {'error': 'csrf_or_token_expired'}),
+        type: DioExceptionType.badResponse,
+      ),
+      onSuccess: (_) => successCalled = true,
+    );
+    await tester.pump();
+
+    expect(unauthorizedCalls, 1);
+    expect(lastUnauthorizedData, {'error': 'csrf_or_token_expired'});
+    expect(successCalled, isFalse);
+
+    // 2. HTTP 200 with token-expired payload
+    final req200 = RequestOptions(path: '/test-200-expired');
+    await nasExecuteApi(
+      capturedContext,
+      request: () async => Response(
+        requestOptions: req200,
+        statusCode: 200,
+        data: {'status': false, 'message': 'Token expired'},
+      ),
+      onSuccess: (_) => successCalled = true,
+    );
+    await tester.pump();
+
+    expect(unauthorizedCalls, 2);
+    expect(lastUnauthorizedData, {'status': false, 'message': 'Token expired'});
+    expect(successCalled, isFalse);
+  });
+
+  testWidgets('NasOtpPageWidget supports custom subtitle and resend labels', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasOtpPageWidget(
+          phoneNumber: '01712345678',
+          otpController: controller,
+          resendSeconds: 0,
+          customSubtitle: 'Enter the code sent to your email',
+          notReceivedText: 'No code?',
+          resendText: 'Send again',
+          onSubmit: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('Enter the code sent to your email'), findsOneWidget);
+    expect(find.textContaining('0171xxxxx78', findRichText: true), findsNothing);
+    expect(find.text('No code?'), findsOneWidget);
+    expect(find.text('Send again'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasOtpPageWidget(
+          phoneNumber: '01712345678',
+          otpController: controller,
+          otpSentStartText: 'Code sent to ',
+          otpSentEndText: ' via SMS',
+          onSubmit: () {},
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Code sent to 0171xxxxx78 via SMS', findRichText: true), findsOneWidget);
+  });
+}
