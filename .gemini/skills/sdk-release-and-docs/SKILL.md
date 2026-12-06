@@ -34,5 +34,6 @@ Whenever a new or updated `.svg` is detected in `assets/svg/`:
 
 5. **Pre-Publish Checklist**:
    - **NEVER run `flutter pub publish` unless the user explicitly tells you to publish.**
+   - **Version numbering:** Increment patch versions normally (`0.0.11`, `0.0.12`, `0.0.13`, ...; no leading zeros).
    - Before publishing a new version, verify the new version number is updated everywhere: `pubspec.yaml`, `CHANGELOG.md`, `README.md`, `EXAMPLES.md`, and `~/.gemini/config/skills/nas-flutter-sdk/SKILL.md`.
    - Keep `CHANGELOG.md` entries short and user-facing (no internal implementation notes).

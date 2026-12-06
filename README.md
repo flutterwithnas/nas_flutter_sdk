@@ -89,7 +89,7 @@ flutter pub get
 
 ### Step 2 — Initialize in `main.dart`
 
-Call `NasDioConfig.init()` **once** at startup. This is where you set your API base URL, language, colors, and unauthorized handler.
+Call `NasDioConfig.init()` **once** at startup with your API `baseUrl`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -102,28 +102,7 @@ void main() async {
   await nasPreLoadSVG();
 
   NasDioConfig.init(
-    baseUrl: 'https://api.yourapp.com',   // ← your API base URL
-
-    // Optional: SDK UI & error message language ('en' default, 'bd' for Bengali)
-    language: 'en',
-ab
-    // Optional: set your app's brand colors
-    primaryColor: const Color(0xff137547),
-    secondaryColor: const Color(0xff00607a),
-
-    // Optional: inject extra headers on every request
-    extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
-
-    // Optional: treat additional status codes (e.g. 419) or 200 payloads as unauthorized
-    unauthorizedStatusCodes: const {401, 419},
-    isUnauthorizedResponse: (statusCode, responseData) {
-      return responseData is Map && responseData['message'] == 'Token expired';
-    },
-
-    // Optional: handle unauthorized responses (e.g. go to login screen)
-    onUnauthorized: (context, responseData) {
-      Navigator.pushReplacementNamed(context, '/login');
-    },
+    baseUrl: 'https://api.yourapp.com', // ← your API base URL
   );
 
   runApp(const MyApp());
@@ -131,6 +110,8 @@ ab
 ```
 
 > **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
+>
+> **Need custom colors, Bengali (`'bd'`), extra headers, or dynamic unauthorized handling?** See the full `NasDioConfig.init()` options in [EXAMPLES.md](EXAMPLES.md).
 
 ---
 
@@ -285,13 +266,6 @@ nasPushPage(
   NasOtpPageWidget(
     phoneNumber: '017XXXXXXXX',
     otpController: TextEditingController(),
-    resendSeconds: 180,
-    // Optional: customize the 3-part subtitle (start + masked phone + end) or labels
-    otpSentStartText: 'Code sent to ',
-    otpSentEndText: ' via SMS',
-    // Or replace the whole subtitle: customSubtitle: 'Enter the code sent to your email',
-    // notReceivedText: 'No code?',
-    // resendText: 'Send again',
     onCompleted: (pin) => debugPrint('Pin entered: $pin'),
     onResend: () {
       // Call your resend OTP API here
@@ -306,6 +280,8 @@ nasPushPage(
 | OTP Verification Page |
 | :---: |
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/otp_page.png" width="220" alt="OTP Verification Page" /> |
+
+> Optional: customize labels with `otpSentStartText`, `otpSentEndText`, `customSubtitle`, `notReceivedText`, and `resendText` (see [EXAMPLES.md](EXAMPLES.md)).
 
 ---
 
