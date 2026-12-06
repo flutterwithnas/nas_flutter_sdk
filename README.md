@@ -110,8 +110,28 @@ void main() async {
 ```
 
 > **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
->
-> **Need custom colors, Bengali (`'bd'`), extra headers, or dynamic unauthorized handling?** See the full `NasDioConfig.init()` options in [EXAMPLES.md](EXAMPLES.md).
+
+<details>
+<summary>Optional: Full <code>NasDioConfig.init()</code> options (language, colors, headers, dynamic unauthorized)</summary>
+
+```dart
+NasDioConfig.init(
+  baseUrl: 'https://api.yourapp.com',
+  language: 'en', // 'en' (default) or 'bd' for Bengali
+  primaryColor: const Color(0xff137547),
+  secondaryColor: const Color(0xff00607a),
+  extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
+  unauthorizedStatusCodes: const {401, 419},
+  isUnauthorizedResponse: (statusCode, responseData) {
+    return responseData is Map && responseData['message'] == 'Token expired';
+  },
+  onUnauthorized: (context, responseData) {
+    Navigator.pushReplacementNamed(context, '/login');
+  },
+);
+```
+
+</details>
 
 ---
 
