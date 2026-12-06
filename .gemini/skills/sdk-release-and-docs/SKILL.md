@@ -31,6 +31,7 @@ Whenever a new or updated `.svg` is detected in `assets/svg/`:
 
 4. **Feature & Docs Sync**:
    - Whenever any user-facing feature, widget, or parameter is added or changed, update `README.md` and `EXAMPLES.md` (for pub.dev) so users know how to use it.
+   - **Keep `README.md` beginner-friendly:** Always show the **simplest** minimal snippet first, and put optional/advanced parameters in a collapsible `<details><summary>Optional: ...</summary>...</details>` block right below it.
 
 5. **Pre-Publish Checklist**:
    - **NEVER run `flutter pub publish` unless the user explicitly tells you to publish.**

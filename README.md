@@ -301,7 +301,25 @@ nasPushPage(
 | :---: |
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/otp_page.png" width="220" alt="OTP Verification Page" /> |
 
-> Optional: customize labels with `otpSentStartText`, `otpSentEndText`, `customSubtitle`, `notReceivedText`, and `resendText` (see [EXAMPLES.md](EXAMPLES.md)).
+<details>
+<summary>Optional: Custom OTP text &amp; resend labels</summary>
+
+```dart
+NasOtpPageWidget(
+  phoneNumber: '017XXXXXXXX',
+  otpController: otpController,
+  resendSeconds: 180,
+  otpSentStartText: 'Code sent to ',
+  otpSentEndText: ' via SMS',
+  // Or replace the whole subtitle:
+  // customSubtitle: 'Enter the code sent to your email',
+  notReceivedText: 'No code?',
+  resendText: 'Send again',
+  onSubmit: () {},
+)
+```
+
+</details>
 
 ---
 
