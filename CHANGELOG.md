@@ -1,3 +1,8 @@
+## 0.0.11
+
+* Added `NasTextField` widget with top label, required indicator, soft shadow container, and SDK theme defaults.
+* Updated documentation with `NasTextField` examples and preview screenshot.
+
 ## 0.0.10
 
 * Added optional `otpSentStartText`, `otpSentEndText`, `customSubtitle`, `subtitleWidget`, `notReceivedText`, and `resendText` customization parameters to `NasOtpPageWidget`.

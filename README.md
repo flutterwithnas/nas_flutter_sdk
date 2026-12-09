@@ -76,7 +76,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.10
+  nas_flutter_sdk: ^0.0.11
 ```
 
 Then run:
