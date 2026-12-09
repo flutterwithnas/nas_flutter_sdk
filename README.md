@@ -353,6 +353,42 @@ nasPushPage(context, const NasStatusMessagePage.error(message: 'Something went w
 
 ---
 
+### Styled Text Field (`NasTextField`)
+
+A form field with a top label, required `*` indicator, soft shadow container, and SDK theme colors:
+
+```dart
+NasTextField(
+  controller: nameController,
+  labelText: 'Full Name',
+  hintText: 'Enter your name',
+  prefixIcon: Icons.person_outline,
+)
+```
+
+| `NasTextField` (Normal & Custom) |
+| :---: |
+| <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/nas_text_field.png" width="320" alt="NasTextField Normal and Custom" /> |
+
+<details>
+<summary>⚙️ <strong>Optional: Styling &amp; validation options</strong></summary>
+
+```dart
+NasTextField(
+  controller: notesController,
+  labelText: 'Notes',
+  hintText: 'Optional notes...',
+  optional: true, // hides the red * indicator
+  maxLines: 3,
+  borderRadius: 12,
+  validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+)
+```
+
+</details>
+
+---
+
 ### Spacing Helpers
 
 Replace `SizedBox` with readable named helpers (`nasHeight8()` = `SizedBox(height: 8)`):
@@ -469,6 +505,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 | `NasLoadingOverlay` | Widget | Global loading overlay; mount via `MaterialApp(builder:)` |
 | `NasGlobalLoader` | Class | Show/hide loader, or set `customLoaderBuilder` / `defaultLottieAsset` |
 | `NasOtpPageWidget` | Widget | Full OTP screen with PIN input, timer, and resend |
+| `NasTextField` | Widget | Styled form field with top label, `*` indicator, and shadow |
 | `showNasMaterialAlert()` / `NasCustomMaterialAlert` | Function / Widget | Customizable alert dialog with an SVG icon |
 | `NasStatusMessagePage` | Widget | Full-screen `.success` or `.error` status page |
 | `NasAppVersionChecker` | Widget | Displays app `version.buildNumber` |

@@ -430,3 +430,19 @@ nasPushPage(
   ),
 );
 ```
+
+---
+
+## 9. Styled Text Field (`NasTextField`)
+
+```dart
+final nameController = TextEditingController();
+
+NasTextField(
+  controller: nameController,
+  labelText: 'Full Name',
+  hintText: 'Enter your full name',
+  prefixIcon: Icons.person_outline,
+  validator: (value) => (value == null || value.trim().isEmpty) ? 'Name is required' : null,
+)
+```

@@ -308,4 +308,34 @@ void main() {
 
     expect(find.textContaining('Code sent to 0171xxxxx78 via SMS', findRichText: true), findsOneWidget);
   });
+
+  testWidgets('NasTextField renders label, required star, and hint text', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              NasTextField(
+                controller: controller,
+                labelText: 'Full Name',
+                hintText: 'Enter name',
+              ),
+              NasTextField(
+                controller: controller,
+                labelText: 'Nickname',
+                optional: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Full Name *', findRichText: true), findsOneWidget);
+    expect(find.text('Enter name'), findsOneWidget);
+    expect(find.textContaining('Nickname', findRichText: true), findsOneWidget);
+  });
 }
