@@ -1,3 +1,8 @@
+## 0.0.13
+
+* Added `NasBottomNavWidget`, `NasBottomNavBar`, and `NasBottomNavItem` for reusable bottom navigation with badge counts, tab-change guards (`onBeforeTabChange`), and `onTabChanged` callbacks.
+* Updated documentation with `NasBottomNavWidget` examples and preview screenshot.
+
 ## 0.0.12
 
 * Made unauthorized status handling opt-in by default (`unauthorizedStatusCodes` defaults to `{}` unless configured in `NasDioConfig.init()`).
