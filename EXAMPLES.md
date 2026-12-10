@@ -446,3 +446,23 @@ NasTextField(
   validator: (value) => (value == null || value.trim().isEmpty) ? 'Name is required' : null,
 )
 ```
+
+---
+
+## 10. Bottom Navigation (`NasBottomNavWidget`)
+
+```dart
+final tabController = ValueNotifier<int>(0);
+
+NasBottomNavWidget(
+  controller: tabController,
+  pages: const [HomePage(), AlertsPage(), ProfilePage()],
+  items: const [
+    NasBottomNavItem(icon: Icons.home_rounded, label: 'Home'),
+    NasBottomNavItem(icon: Icons.notifications_rounded, label: 'Alerts', badgeCount: 5),
+    NasBottomNavItem(icon: Icons.person_rounded, label: 'Profile'),
+  ],
+  onBeforeTabChange: (newIndex) async => true,
+  onTabChanged: (index) => debugPrint('Tab: $index'),
+)
+```

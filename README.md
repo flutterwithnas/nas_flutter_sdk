@@ -389,6 +389,53 @@ NasTextField(
 
 ---
 
+### Bottom Navigation (`NasBottomNavWidget`)
+
+A reusable bottom navigation shell with badge support — no `Provider` or `setState` needed:
+
+```dart
+NasBottomNavWidget(
+  pages: const [HomePage(), AlertsPage(), ProfilePage()],
+  items: const [
+    NasBottomNavItem(icon: Icons.home_rounded, label: 'Home'),
+    NasBottomNavItem(icon: Icons.notifications_rounded, label: 'Alerts', badgeCount: 5),
+    NasBottomNavItem(icon: Icons.person_rounded, label: 'Profile'),
+  ],
+)
+```
+
+| `NasBottomNavWidget` |
+| :---: |
+| <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/nas_bottom_nav.png" width="320" alt="NasBottomNavWidget" /> |
+
+<details>
+<summary>⚙️ <strong>Optional: External controller, tab guard &amp; custom colors</strong></summary>
+
+```dart
+final tabController = ValueNotifier<int>(0);
+
+NasBottomNavWidget(
+  controller: tabController,
+  initialIndex: 0,
+  keepPagesAlive: true,
+  backgroundColor: const Color(0xff137547),
+  selectedColor: Colors.yellow,
+  unselectedColor: Colors.white70,
+  onBeforeTabChange: (newIndex) async => true, // return false to cancel switch
+  onTabChanged: (index) => debugPrint('Switched to tab $index'),
+  pages: const [HomePage(), AlertsPage(), ProfilePage()],
+  items: const [
+    NasBottomNavItem(icon: Icons.home_rounded, label: 'Home'),
+    NasBottomNavItem(icon: Icons.notifications_rounded, label: 'Alerts', badgeCount: 5),
+    NasBottomNavItem(icon: Icons.person_rounded, label: 'Profile'),
+  ],
+)
+```
+
+</details>
+
+---
+
 ### Spacing Helpers
 
 Replace `SizedBox` with readable named helpers (`nasHeight8()` = `SizedBox(height: 8)`):
@@ -506,6 +553,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 | `NasGlobalLoader` | Class | Show/hide loader, or set `customLoaderBuilder` / `defaultLottieAsset` |
 | `NasOtpPageWidget` | Widget | Full OTP screen with PIN input, timer, and resend |
 | `NasTextField` | Widget | Styled form field with top label, `*` indicator, and shadow |
+| `NasBottomNavWidget` / `NasBottomNavBar` / `NasBottomNavItem` | Widgets | Bottom navigation shell with badges and optional tab guard |
 | `showNasMaterialAlert()` / `NasCustomMaterialAlert` | Function / Widget | Customizable alert dialog with an SVG icon |
 | `NasStatusMessagePage` | Widget | Full-screen `.success` or `.error` status page |
 | `NasAppVersionChecker` | Widget | Displays app `version.buildNumber` |

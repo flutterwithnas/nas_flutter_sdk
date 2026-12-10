@@ -375,4 +375,40 @@ void main() {
 
     expect(unauthorizedCalls, 0);
   });
+
+  testWidgets('NasBottomNavWidget switches tabs, displays badges, and respects onBeforeTabChange', (tester) async {
+    var allowSwitch = false;
+    int? lastTab;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: NasBottomNavWidget(
+            pages: const [
+              Center(child: Text('Home Page')),
+              Center(child: Text('Alerts Page')),
+            ],
+            items: const [
+              NasBottomNavItem(icon: Icons.home, label: 'Home'),
+              NasBottomNavItem(icon: Icons.notifications, label: 'Alerts', badgeCount: 120),
+            ],
+            onBeforeTabChange: (_) async => allowSwitch,
+            onTabChanged: (index) => lastTab = index,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Home Page'), findsOneWidget);
+    expect(find.text('99+'), findsOneWidget);
+
+    await tester.tap(find.text('Alerts'));
+    await tester.pump();
+    expect(lastTab, isNull);
+
+    allowSwitch = true;
+    await tester.tap(find.text('Alerts'));
+    await tester.pump();
+    expect(lastTab, 1);
+  });
 }
