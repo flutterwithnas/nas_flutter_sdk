@@ -1,3 +1,7 @@
+## 0.0.12
+
+* Made unauthorized status handling opt-in by default (`unauthorizedStatusCodes` defaults to `{}` unless configured in `NasDioConfig.init()`).
+
 ## 0.0.11
 
 * Added `NasTextField` widget with top label, required indicator, soft shadow container, and SDK theme defaults.

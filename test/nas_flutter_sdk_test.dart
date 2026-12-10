@@ -338,4 +338,41 @@ void main() {
     expect(find.text('Enter name'), findsOneWidget);
     expect(find.textContaining('Nickname', findRichText: true), findsOneWidget);
   });
+
+  testWidgets('onUnauthorized does not trigger on 401 unless unauthorizedStatusCodes or isUnauthorizedResponse is set', (
+    tester,
+  ) async {
+    var unauthorizedCalls = 0;
+    NasDioConfig.init(
+      onUnauthorized: (_, _) => unauthorizedCalls++,
+    );
+
+    expect(NasDioConfig.unauthorizedStatusCodes, isEmpty);
+    expect(NasDioConfig.isUnauthorized(401, null), isFalse);
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final req401 = RequestOptions(path: '/test-401');
+    await nasExecuteApi(
+      capturedContext,
+      showAlertOnError: false,
+      request: () async => throw DioException(
+        requestOptions: req401,
+        response: Response(requestOptions: req401, statusCode: 401, data: {'error': 'unauthorized'}),
+        type: DioExceptionType.badResponse,
+      ),
+    );
+
+    expect(unauthorizedCalls, 0);
+  });
 }

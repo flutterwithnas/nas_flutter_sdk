@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.11
+  nas_flutter_sdk: ^0.0.12
 h```
 
 Or use a local path while developing:

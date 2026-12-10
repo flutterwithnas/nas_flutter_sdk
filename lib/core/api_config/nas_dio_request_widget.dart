@@ -76,14 +76,13 @@ class NasDioConfig {
   /// Optional callback executed when a request is considered unauthorized.
   /// Typically clears local credentials and navigates to the login/welcome screen.
   ///
-  /// Triggered whenever [isUnauthorized] returns `true` (HTTP `401` by default,
-  /// or any custom status code / response body matched by [unauthorizedStatusCodes]
-  /// or [isUnauthorizedResponse]).
+  /// Triggered only when [isUnauthorized] returns `true` (via [unauthorizedStatusCodes]
+  /// or [isUnauthorizedResponse] configured in [NasDioConfig.init]).
   static FutureOr<void> Function(BuildContext context, dynamic responseData)? onUnauthorized;
 
-  /// HTTP status codes treated as unauthorized (defaults to `{401}`).
-  /// Add extra codes such as `{401, 419}` when your backend uses non-401 codes.
-  static Set<int> unauthorizedStatusCodes = const {401};
+  /// HTTP status codes treated as unauthorized (defaults to `{}` — none).
+  /// Pass codes such as `{401}` or `{401, 419}` in [NasDioConfig.init] to opt in.
+  static Set<int> unauthorizedStatusCodes = const {};
 
   /// Optional predicate to dynamically determine if a response is unauthorized
   /// based on its [statusCode] and decoded [responseData] (including HTTP `200`
@@ -154,7 +153,7 @@ class NasDioConfig {
     tokenProvider = null;
     extraHeadersProvider = null;
     onUnauthorized = null;
-    unauthorizedStatusCodes = const {401};
+    unauthorizedStatusCodes = const {};
     isUnauthorizedResponse = null;
     validateStatus = null;
     interceptors = [];
