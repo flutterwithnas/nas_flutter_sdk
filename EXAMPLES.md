@@ -462,7 +462,17 @@ NasBottomNavWidget(
     NasBottomNavItem(icon: Icons.notifications_rounded, label: 'Alerts', badgeCount: 5),
     NasBottomNavItem(icon: Icons.person_rounded, label: 'Profile'),
   ],
-  onBeforeTabChange: (newIndex) async => true,
-  onTabChanged: (index) => debugPrint('Tab: $index'),
+  onBeforeTabChange: (newIndex) async {
+    if (newIndex == 2 && !isLoggedIn) {
+      nasPushPage(context, const LoginPage());
+      return false; // cancel tab switch
+    }
+    return true;
+  },
+  onTabChanged: (index) {
+    if (index == 1) {
+      // Trigger API refresh when Alerts tab is clicked
+    }
+  },
 )
 ```

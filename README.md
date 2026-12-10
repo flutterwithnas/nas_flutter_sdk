@@ -409,20 +409,35 @@ NasBottomNavWidget(
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/nas_bottom_nav.png" width="320" alt="NasBottomNavWidget" /> |
 
 <details>
-<summary>⚙️ <strong>Optional: External controller, tab guard &amp; custom colors</strong></summary>
+<summary>⚙️ <strong>Optional: Tab click callbacks, tab guard, programmatic switch &amp; colors</strong></summary>
 
 ```dart
 final tabController = ValueNotifier<int>(0);
 
 NasBottomNavWidget(
-  controller: tabController,
+  controller: tabController, // switch tabs anywhere: tabController.value = 1
   initialIndex: 0,
   keepPagesAlive: true,
   backgroundColor: const Color(0xff137547),
   selectedColor: Colors.yellow,
   unselectedColor: Colors.white70,
-  onBeforeTabChange: (newIndex) async => true, // return false to cancel switch
-  onTabChanged: (index) => debugPrint('Switched to tab $index'),
+
+  // 1. Run a check before switching (return false to block switching)
+  onBeforeTabChange: (newIndex) async {
+    if (newIndex == 2 && !isLoggedIn) {
+      nasPushPage(context, const LoginPage());
+      return false;
+    }
+    return true;
+  },
+
+  // 2. Trigger any function when the user switches to a tab
+  onTabChanged: (index) {
+    if (index == 1) {
+      fetchNotifications(); // e.g. refresh tab data
+    }
+  },
+
   pages: const [HomePage(), AlertsPage(), ProfilePage()],
   items: const [
     NasBottomNavItem(icon: Icons.home_rounded, label: 'Home'),
@@ -431,6 +446,8 @@ NasBottomNavWidget(
   ],
 )
 ```
+
+Need **only the bar** (without `pages`)? Use `NasBottomNavBar(currentIndex: ..., onTap: ..., items: ...)`.
 
 </details>
 
