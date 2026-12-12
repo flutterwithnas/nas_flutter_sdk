@@ -550,7 +550,11 @@ final secondary = nasSecondaryColor();
 const NasAppVersionChecker(fontColor: Colors.grey, fontSize: 12)
 ```
 
-Reads `version.buildNumber` from your `pubspec.yaml` automatically.
+Reads `version` and `buildNumber` from your `pubspec.yaml` automatically and renders them as `version.buildNumber` (for example, `version: 1.2.4+42` displays **`1.2.4.42`**, where `1.2.4` is the **Version** and `42` is the **Build Number**).
+
+| `NasAppVersionChecker` (Default, Custom & Branded) |
+| :---: |
+| <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/nas_app_version_checker.png" width="340" alt="NasAppVersionChecker Default, Custom, and Branded" /> |
 
 ---
 
