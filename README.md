@@ -354,6 +354,14 @@ nasPushPage(context, const NasStatusMessagePage.error(message: 'Something went w
 | :---: | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/error_popup.png" width="220" alt="Error Alert Popup" /> | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/error_page.png" width="220" alt="Error Status Page" /> | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/success_page.png" width="220" alt="Success Status Page" /> |
 
+> **Status & Error Code Format (`10` Prefix):**  
+> User-facing messages in `nas_flutter_sdk` prefix **`10`** before the actual HTTP status code (or internal network code) so support teams can quickly identify the exact error:
+> - `10001.` → Connection timed out
+> - `10002.` → No internet connection
+> - `10200.` / `10201.` → HTTP `200` / `201`
+> - `10400.` / `10401.` / `10404.` / `10422.` → HTTP `400` / `401` / `404` / `422`
+> - `10500.` → HTTP `500` (and `10<statusCode>.` for any other status code)
+
 ---
 
 ### Styled Text Field (`NasTextField`)
