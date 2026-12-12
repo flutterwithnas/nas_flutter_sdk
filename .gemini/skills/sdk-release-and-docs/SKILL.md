@@ -38,3 +38,7 @@ Whenever a new or updated `.svg` is detected in `assets/svg/`:
    - **Version numbering:** Increment patch versions normally (`0.0.11`, `0.0.12`, `0.0.13`, ...; no leading zeros).
    - Before publishing a new version, verify the new version number is updated everywhere: `pubspec.yaml`, `CHANGELOG.md`, `README.md`, `EXAMPLES.md`, and `~/.gemini/config/skills/nas-flutter-sdk/SKILL.md`.
    - Keep `CHANGELOG.md` entries short and user-facing (no internal implementation notes).
+
+
+6. **Website Sync (required for every release)**:
+   - After the user approves a publish, follow `.gemini/skills/nasdev-site-sync/SKILL.md` to update the docs website at `/Users/spectrum/StudioProjects/nasdev.site` (version, changelog, new feature docs, screenshots) and **commit + push it to git**. A release is not complete until this is done.
