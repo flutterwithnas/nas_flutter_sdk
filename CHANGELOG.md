@@ -1,3 +1,9 @@
+## 0.0.14
+
+* Added Hindi (`'hi'`) language support across SDK strings and `NasOtpPageWidget` (`language: 'hi'`).
+* Added `https://sdk.nasdev.site/` documentation link in `pubspec.yaml` and `README.md`.
+* Updated documentation with 10-prefixed status and error codes.
+
 ## 0.0.13
 
 * Added `NasBottomNavWidget`, `NasBottomNavBar`, and `NasBottomNavItem` for reusable bottom navigation with badge counts, tab-change guards (`onBeforeTabChange`), and `onTabChanged` callbacks.
