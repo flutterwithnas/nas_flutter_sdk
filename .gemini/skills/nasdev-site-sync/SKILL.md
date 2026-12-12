@@ -10,7 +10,7 @@ description: >-
 
 # nasdev.site Docs Sync (`nas_flutter_sdk`)
 
-The website at `/Users/spectrum/StudioProjects/nasdev.site` is the public docs site for this SDK.
+The website at `/Users/spectrum/StudioProjects/nasdev.site` (live at `https://sdk.nasdev.site/`) is the public docs site for this SDK.
 It is a plain static site (no build step) deployed by Cloudflare Pages from `main`:
 
 | File | Purpose |

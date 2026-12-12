@@ -3,12 +3,15 @@
 <p align="center">
   <a href="https://pub.dev/packages/nas_flutter_sdk"><img src="https://img.shields.io/pub/v/nas_flutter_sdk.svg" alt="pub.dev badge"/></a>
   <a href="https://pub.dev/packages/nas_flutter_sdk/publisher"><img src="https://img.shields.io/badge/publisher-nasdev.site-blue" alt="publisher"/></a>
+  <a href="https://sdk.nasdev.site/"><img src="https://img.shields.io/badge/docs-sdk.nasdev.site-137547" alt="Documentation"/></a>
   <a href="https://github.com/flutterwithnas/nas_flutter_sdk/issues"><img src="https://img.shields.io/github/issues/flutterwithnas/nas_flutter_sdk" alt="GitHub issues"/></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/></a>
 </p>
 
 > **Stop writing the same boilerplate on every screen.**  
 > `nas_flutter_sdk` gives you a single function call for API requests — with auth tokens, loading overlays, error alerts, and status pages handled automatically.
+>
+> 📖 **Full Documentation & Interactive Examples:** [sdk.nasdev.site](https://sdk.nasdev.site/)
 
 ---
 
@@ -584,6 +587,7 @@ Reads `version.buildNumber` from your `pubspec.yaml` automatically.
 
 ## Links
 
+- 🌐 [Documentation Website](https://sdk.nasdev.site/)
 - 📦 [pub.dev package](https://pub.dev/packages/nas_flutter_sdk)
 - 🐛 [Report an issue](https://github.com/flutterwithnas/nas_flutter_sdk/issues)
 - 📖 [Full examples (EXAMPLES.md)](EXAMPLES.md)
