@@ -7,7 +7,7 @@ void main() async {
 
   NasDioConfig.init(
     baseUrl: 'https://api.example.com',
-    language: 'en',
+    language: 'en', // 'en' (default), 'bd' (Bengali, or 'bn' alias), or 'hi' (Hindi)
     primaryColor: const Color(0xff137547),
     secondaryColor: const Color(0xff00607a),
     unauthorizedStatusCodes: const {401, 419},

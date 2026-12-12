@@ -79,7 +79,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.14
+  nas_flutter_sdk: ^0.0.15
 ```
 
 Then run:
@@ -114,13 +114,16 @@ void main() async {
 
 > **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
 
+> **Language handled globally (`'en'` default):** Set `language` once in `NasDioConfig.init()` (or switch at runtime with `NasDioConfig.language = 'bd'`) and the **entire SDK** updates automatically — alerts, HTTP error messages, retry buttons, status pages, and `NasOtpPageWidget`.  
+> Supported values: `'en'` (English, default), `'bd'` or `'bn'` (Bengali / বাংলা), and `'hi'` (Hindi / हिन्दी).
+
 <details>
 <summary>⚙️ <strong>Optional: Full <code>NasDioConfig.init()</code> options (language, colors, headers, dynamic unauthorized)</strong></summary>
 
 ```dart
 NasDioConfig.init(
   baseUrl: 'https://api.yourapp.com',
-  language: 'en', // 'en' (default), 'bd' for Bengali, or 'hi' for Hindi
+  language: 'en', // 'en' (default), 'bd' / 'bn' for Bengali, or 'hi' for Hindi
   primaryColor: const Color(0xff137547),
   secondaryColor: const Color(0xff00607a),
   extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
@@ -303,6 +306,8 @@ nasPushPage(
 | OTP Verification Page |
 | :---: |
 | <img src="https://raw.githubusercontent.com/flutterwithnas/nas_flutter_sdk/main/doc/screenshots/otp_page.png" width="220" alt="OTP Verification Page" /> |
+
+All default OTP labels automatically follow `NasDioConfig.language` (`'en'`, `'bd'`/`'bn'`, `'hi'`), or you can override any text manually below.
 
 <details>
 <summary>⚙️ <strong>Optional: Custom OTP text &amp; resend labels</strong></summary>
@@ -589,7 +594,7 @@ Reads `version` and `buildNumber` from your `pubspec.yaml` automatically and ren
 | `showNasMaterialAlert()` / `NasCustomMaterialAlert` | Function / Widget | Customizable alert dialog with an SVG icon |
 | `NasStatusMessagePage` | Widget | Full-screen `.success` or `.error` status page |
 | `NasAppVersionChecker` | Widget | Displays app `version.buildNumber` |
-| `NasSdkLanguage` / `NasSdkStrings` | Class | Switch between `'en'` (default), `'bd'` (Bengali), and `'hi'` (Hindi) |
+| `NasSdkLanguage` / `NasSdkStrings` | Class | Global SDK language (`'en'` default, `'bd'`/`'bn'` Bengali, `'hi'` Hindi) |
 | `NasSdkColors` / `nasPrimaryColor()` / `nasSecondaryColor()` | Class / Functions | Store and read app primary & secondary colors |
 | `nasPushPage()` / `nasPushReplacementPage()` / `nasPushAndRemoveAll()` / `nasPopPage()` | Functions | Platform-adaptive navigation helpers |
 | `nasHeightXX()` / `nasWidthXX()` | Functions | Spacing helpers (`1`–`30`, then `+5` up to `60`) |

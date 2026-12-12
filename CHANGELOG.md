@@ -1,3 +1,8 @@
+## 0.0.15
+
+* Added `'bn'` alias support for Bengali (`language: 'bn'` or `'bd'`) across all 3 supported SDK languages (`'en'`, `'bd'`/`'bn'`, `'hi'`).
+* Added `NasSdkLanguage.supported` exposing the supported canonical language codes.
+
 ## 0.0.14
 
 * Added Hindi (`'hi'`) language support across SDK strings and `NasOtpPageWidget` (`language: 'hi'`).

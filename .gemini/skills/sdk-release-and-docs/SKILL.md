@@ -33,12 +33,18 @@ Whenever a new or updated `.svg` is detected in `assets/svg/`:
    - Whenever any user-facing feature, widget, or parameter is added or changed, update `README.md` and `EXAMPLES.md` (for pub.dev) so users know how to use it.
    - **Keep `README.md` beginner-friendly:** Always show the **simplest** minimal snippet first, and put optional/advanced parameters in a collapsible `<details><summary>Optional: ...</summary>...</details>` block right below it.
 
-5. **Pre-Publish Checklist**:
+5. **Language Coverage Rule:**
+   - **Every `language` option and built-in user-facing string in the SDK must cover all supported SDK languages** — currently `'en'` (default), `'bd'` (Bengali, with `'bn'` accepted as an alias), and `'hi'` (Hindi), defined in `NasSdkLanguage.supported`.
+   - Whenever a new language is added or any widget/API/string introduces or uses a `language` option:
+     1. Update `NasSdkLanguage` (`supported`, constants, `configure()`) and every localized string/map/badge in `NasSdkStrings` (respecting language grammar such as Hindi SOV via `otpSentPrefix` + `otpSentSuffix`).
+     2. Update tests in `test/nas_flutter_sdk_test.dart` to verify all languages in `NasSdkLanguage.supported`.
+     3. Sync all language docs in `README.md`, `EXAMPLES.md`, `example/lib/main.dart`, `nasdev.site/index.html`, and `~/.gemini/config/skills/nas-flutter-sdk/SKILL.md`.
+
+6. **Pre-Publish Checklist:**
    - **NEVER run `flutter pub publish` unless the user explicitly tells you to publish.**
    - **Version numbering:** Increment patch versions normally (`0.0.11`, `0.0.12`, `0.0.13`, ...; no leading zeros).
    - Before publishing a new version, verify the new version number is updated everywhere: `pubspec.yaml`, `CHANGELOG.md`, `README.md`, `EXAMPLES.md`, and `~/.gemini/config/skills/nas-flutter-sdk/SKILL.md`.
    - Keep `CHANGELOG.md` entries short and user-facing (no internal implementation notes).
 
-
-6. **Website Sync (required for every release)**:
+7. **Website Sync (required for every release):**
    - After the user approves a publish, follow `.gemini/skills/nasdev-site-sync/SKILL.md` to update the docs website at `/Users/spectrum/StudioProjects/nasdev.site` (version, changelog, new feature docs, screenshots) and **commit + push it to git**. A release is not complete until this is done.

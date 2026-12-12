@@ -66,6 +66,7 @@ For every user-facing change in this release:
 - Update the "Which Tool Should I Use?" table if the new API fits there.
 - Escape code inside `<pre><code>`: `<` → `&lt;`, `>` → `&gt;`, `&` → `&amp;`.
 - Only document parameters that actually exist in `lib/` (check the source before writing).
+- Whenever a language is added or changed, ensure every language mention in `index.html` covers all languages in `NasSdkLanguage.supported` (currently `'en'` default, `'bd'` Bengali, `'hi'` Hindi).
 
 ### 4. Sync screenshots
 

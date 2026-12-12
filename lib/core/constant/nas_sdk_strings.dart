@@ -9,6 +9,9 @@ class NasSdkLanguage {
   /// Hindi (हिन्दी).
   static const String hi = 'hi';
 
+  /// All supported canonical SDK language codes.
+  static const List<String> supported = <String>[en, bd, hi];
+
   /// Current active SDK language code (`'en'`, `'bd'`, or `'hi'`).
   static String current = en;
 
@@ -18,11 +21,11 @@ class NasSdkLanguage {
   /// Returns `true` when the active SDK language is Hindi (`'hi'`).
   static bool get isHindi => current.trim().toLowerCase() == hi;
 
-  /// Configures the SDK language (`'en'` by default, `'bd'` for Bengali, or `'hi'` for Hindi).
+  /// Configures the SDK language (`'en'` by default, `'bd'` / `'bn'` for Bengali, or `'hi'` for Hindi).
   static void configure(String? language) {
     if (language == null) return;
     final normalized = language.trim().toLowerCase();
-    if (normalized == bd) {
+    if (normalized == bd || normalized == 'bn') {
       current = bd;
     } else if (normalized == hi) {
       current = hi;

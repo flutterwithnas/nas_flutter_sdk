@@ -179,6 +179,7 @@ void main() {
   testWidgets('NasDioConfig language switches SDK UI and error messages between en (default), bd, and hi', (
     tester,
   ) async {
+    expect(NasSdkLanguage.supported, [NasSdkLanguage.en, NasSdkLanguage.bd, NasSdkLanguage.hi]);
     expect(NasDioConfig.language, NasSdkLanguage.en);
     expect(NasSdkStrings.sorry, 'Sorry');
     expect(NasSdkStrings.close, 'Close');
@@ -189,6 +190,10 @@ void main() {
     expect(NasSdkStrings.sorry, 'দুঃখিত');
     expect(NasSdkStrings.close, 'বন্ধ করুন');
     expect(NasSdkStrings.goBack, 'ফিরে যান');
+
+    NasDioConfig.init(language: 'bn');
+    expect(NasDioConfig.language, NasSdkLanguage.bd);
+    expect(NasSdkStrings.sorry, 'দুঃখিত');
 
     NasDioConfig.init(language: 'hi');
     expect(NasDioConfig.language, NasSdkLanguage.hi);
