@@ -120,7 +120,7 @@ void main() async {
 ```dart
 NasDioConfig.init(
   baseUrl: 'https://api.yourapp.com',
-  language: 'en', // 'en' (default) or 'bd' for Bengali
+  language: 'en', // 'en' (default), 'bd' for Bengali, or 'hi' for Hindi
   primaryColor: const Color(0xff137547),
   secondaryColor: const Color(0xff00607a),
   extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
@@ -589,7 +589,7 @@ Reads `version` and `buildNumber` from your `pubspec.yaml` automatically and ren
 | `showNasMaterialAlert()` / `NasCustomMaterialAlert` | Function / Widget | Customizable alert dialog with an SVG icon |
 | `NasStatusMessagePage` | Widget | Full-screen `.success` or `.error` status page |
 | `NasAppVersionChecker` | Widget | Displays app `version.buildNumber` |
-| `NasSdkLanguage` / `NasSdkStrings` | Class | Switch between `'en'` (default) and `'bd'` (Bengali) |
+| `NasSdkLanguage` / `NasSdkStrings` | Class | Switch between `'en'` (default), `'bd'` (Bengali), and `'hi'` (Hindi) |
 | `NasSdkColors` / `nasPrimaryColor()` / `nasSecondaryColor()` | Class / Functions | Store and read app primary & secondary colors |
 | `nasPushPage()` / `nasPushReplacementPage()` / `nasPushAndRemoveAll()` / `nasPopPage()` | Functions | Platform-adaptive navigation helpers |
 | `nasHeightXX()` / `nasWidthXX()` | Functions | Spacing helpers (`1`–`30`, then `+5` up to `60`) |

@@ -156,26 +156,32 @@ class _NasOtpPageWidgetState extends State<NasOtpPageWidget> {
                   style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
                 )
               else
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: themeText.bodyMedium,
-                    children: [
-                      TextSpan(
-                        text: widget.otpSentStartText ?? NasSdkStrings.otpSentPrefix,
-                        style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
+                Builder(
+                  builder: (context) {
+                    final effectiveEndText = widget.otpSentEndText ??
+                        (widget.otpSentStartText == null ? NasSdkStrings.otpSentSuffix : null);
+                    return RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: themeText.bodyMedium,
+                        children: [
+                          TextSpan(
+                            text: widget.otpSentStartText ?? NasSdkStrings.otpSentPrefix,
+                            style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
+                          ),
+                          TextSpan(
+                            text: maskPhoneNumber(widget.phoneNumber),
+                            style: themeText.bodyMedium?.copyWith(color: primary, fontWeight: FontWeight.w600),
+                          ),
+                          if (effectiveEndText != null && effectiveEndText.isNotEmpty)
+                            TextSpan(
+                              text: effectiveEndText,
+                              style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
+                            ),
+                        ],
                       ),
-                      TextSpan(
-                        text: maskPhoneNumber(widget.phoneNumber),
-                        style: themeText.bodyMedium?.copyWith(color: primary, fontWeight: FontWeight.w600),
-                      ),
-                      if (widget.otpSentEndText != null && widget.otpSentEndText!.isNotEmpty)
-                        TextSpan(
-                          text: widget.otpSentEndText,
-                          style: themeText.bodyMedium?.copyWith(color: Colors.blueGrey),
-                        ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               const SizedBox(height: 40),
               LayoutBuilder(

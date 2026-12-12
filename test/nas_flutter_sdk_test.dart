@@ -176,7 +176,9 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('NasDioConfig language switches SDK UI and error messages between en (default) and bd', (tester) async {
+  testWidgets('NasDioConfig language switches SDK UI and error messages between en (default), bd, and hi', (
+    tester,
+  ) async {
     expect(NasDioConfig.language, NasSdkLanguage.en);
     expect(NasSdkStrings.sorry, 'Sorry');
     expect(NasSdkStrings.close, 'Close');
@@ -187,6 +189,16 @@ void main() {
     expect(NasSdkStrings.sorry, 'দুঃখিত');
     expect(NasSdkStrings.close, 'বন্ধ করুন');
     expect(NasSdkStrings.goBack, 'ফিরে যান');
+
+    NasDioConfig.init(language: 'hi');
+    expect(NasDioConfig.language, NasSdkLanguage.hi);
+    expect(NasSdkStrings.sorry, 'क्षमा करें');
+    expect(NasSdkStrings.close, 'बंद करें');
+    expect(NasSdkStrings.goBack, 'वापस जाएँ');
+    expect(NasSdkStrings.defaultStatusMessages[404], '10404. क्षमा करें, अनुरोधित पृष्ठ नहीं मिला।');
+    expect(NasSdkStrings.errorBadge(404), 'नहीं मिला: 10404');
+    expect(NasSdkStrings.errorBadge(400), 'अमान्य अनुरोध: 10400');
+    expect(NasSdkStrings.errorBadge(502), 'गेटवे त्रुटि: 10502');
 
     final controller = TextEditingController();
     await tester.pumpWidget(
@@ -199,8 +211,9 @@ void main() {
       ),
     );
 
-    expect(find.text('ওটিপি ভেরিফিকেশন'), findsOneWidget);
-    expect(find.text('যাচাই করুন'), findsOneWidget);
+    expect(find.text('ओटीपी सत्यापन'), findsOneWidget);
+    expect(find.text('सत्यापित करें'), findsOneWidget);
+    expect(find.textContaining('पर ओटीपी भेजा गया है', findRichText: true), findsOneWidget);
 
     controller.dispose();
   });

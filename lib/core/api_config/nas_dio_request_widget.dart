@@ -110,7 +110,7 @@ class NasDioConfig {
   /// Enables or disables request/response logging in [NasDioService].
   static bool enableLogs = true;
 
-  /// Active SDK language (`'en'` by default, or `'bd'` for Bengali).
+  /// Active SDK language (`'en'` by default, `'bd'` for Bengali, or `'hi'` for Hindi).
   static String get language => NasSdkLanguage.current;
   static set language(String value) => NasSdkLanguage.configure(value);
 

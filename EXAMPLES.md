@@ -49,7 +49,7 @@ void main() async {
   // Configure SDK networking, colors & behavior once for the entire app
   NasDioConfig.init(
     baseUrl: 'https://api.example.com/v1',
-    language: 'en', // 'en' (default) or 'bd' for Bengali
+    language: 'en', // 'en' (default), 'bd' for Bengali, or 'hi' for Hindi
     defaultTimeout: const Duration(seconds: 45),
     // Optional: pass your app's primary & secondary colors (omit to use SDK defaults from nas_colors_custom.dart)
     primaryColor: const Color(0xff137547),
