@@ -1,3 +1,8 @@
+## 0.0.16
+
+* **BREAKING CHANGE / Upgrade Warning:** The SDK no longer automatically prepends `'Bearer '` to the `Authorization` header. `NasDioService` now sends the exact value returned by `tokenProvider` (or read from `FlutterSecureStorage`).
+  * If upgrading from `<= 0.0.15` and your API expects Bearer auth, either include `'Bearer '` in `tokenProvider` (e.g. `return token != null ? 'Bearer $token' : null;`) or store the token with `'Bearer '` included.
+
 ## 0.0.15
 
 * Added `'bn'` alias support for Bengali (`language: 'bn'` or `'bd'`) across all 3 supported SDK languages (`'en'`, `'bd'`/`'bn'`, `'hi'`).

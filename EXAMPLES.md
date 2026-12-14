@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.15
+  nas_flutter_sdk: ^0.0.16
 h```
 
 Or use a local path while developing:
@@ -58,10 +58,13 @@ void main() async {
       'X-App-Platform': 'mobile',
       'Accept-Language': 'bn',
     },
-    // Optional custom token reader (runs on every API call; omit if you use these same default keys)
-    tokenProvider: () async =>
-        await const FlutterSecureStorage().read(key: 'access_token') ??
-        await const FlutterSecureStorage().read(key: 'token'),
+    // Optional custom token reader (include 'Bearer ' if your API expects it)
+    tokenProvider: () async {
+      final token =
+          await const FlutterSecureStorage().read(key: 'access_token') ??
+          await const FlutterSecureStorage().read(key: 'token');
+      return token != null ? 'Bearer $token' : null;
+    },
     // Optional: customize which status codes / response payloads count as unauthorized
     unauthorizedStatusCodes: const {401, 419},
     isUnauthorizedResponse: (statusCode, responseData) {

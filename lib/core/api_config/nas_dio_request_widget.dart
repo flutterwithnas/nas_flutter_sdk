@@ -265,7 +265,7 @@ class NasDioService {
     final Map<String, dynamic> headers = {
       "Accept": "application/json",
       ...extraHeaders,
-      if (token && authToken != null) "Authorization": 'Bearer $authToken',
+      if (token && authToken != null) "Authorization": authToken,
     };
 
     if (customHeaders != null) {
