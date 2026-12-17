@@ -1,3 +1,9 @@
+## 0.0.17
+
+* Changed default `errorAlertType` from `NasErrorAlertType.page` to `NasErrorAlertType.dialog`.
+* Added `errorAlertType`, `showGlobalLoader`, and `showAlertOnError` global defaults to `NasDioConfig.init()`.
+* Updated `README.md`, `EXAMPLES.md`, and `https://sdk.nasdev.site/` documentation for `tokenProvider` (`Bearer `) and global `NasDioConfig.init()` options.
+
 ## 0.0.16
 
 * **BREAKING CHANGE / Upgrade Warning:** The SDK no longer automatically prepends `'Bearer '` to the `Authorization` header. `NasDioService` now sends the exact value returned by `tokenProvider` (or read from `FlutterSecureStorage`).

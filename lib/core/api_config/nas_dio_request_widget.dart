@@ -110,6 +110,16 @@ class NasDioConfig {
   /// Enables or disables request/response logging in [NasDioService].
   static bool enableLogs = true;
 
+  /// Default error alert style used when a request or widget does not specify `errorAlertType`.
+  /// Defaults to [NasErrorAlertType.dialog].
+  static NasErrorAlertType defaultErrorAlertType = NasErrorAlertType.dialog;
+
+  /// Default value for `showGlobalLoader` when not specified per request/widget.
+  static bool defaultShowGlobalLoader = true;
+
+  /// Default value for `showAlertOnError` when not specified per request/widget.
+  static bool defaultShowAlertOnError = true;
+
   /// Active SDK language (`'en'` by default, `'bd'` for Bengali, or `'hi'` for Hindi).
   static String get language => NasSdkLanguage.current;
   static set language(String value) => NasSdkLanguage.configure(value);
@@ -129,6 +139,9 @@ class NasDioConfig {
     bool Function(int? statusCode)? validateStatus,
     List<Interceptor>? interceptors,
     bool? enableLogs,
+    NasErrorAlertType? errorAlertType,
+    bool? showGlobalLoader,
+    bool? showAlertOnError,
   }) {
     if (baseUrl != null) NasDioConfig.baseUrl = baseUrl;
     NasSdkLanguage.configure(language);
@@ -142,6 +155,9 @@ class NasDioConfig {
     if (validateStatus != null) NasDioConfig.validateStatus = validateStatus;
     if (interceptors != null) NasDioConfig.interceptors = interceptors;
     if (enableLogs != null) NasDioConfig.enableLogs = enableLogs;
+    if (errorAlertType != null) NasDioConfig.defaultErrorAlertType = errorAlertType;
+    if (showGlobalLoader != null) NasDioConfig.defaultShowGlobalLoader = showGlobalLoader;
+    if (showAlertOnError != null) NasDioConfig.defaultShowAlertOnError = showAlertOnError;
   }
 
   /// Resets all configuration back to defaults. Useful for tests.
@@ -158,6 +174,9 @@ class NasDioConfig {
     validateStatus = null;
     interceptors = [];
     enableLogs = true;
+    defaultErrorAlertType = NasErrorAlertType.dialog;
+    defaultShowGlobalLoader = true;
+    defaultShowAlertOnError = true;
   }
 }
 
@@ -439,14 +458,16 @@ class NasDioService {
     String? status503Message,
     String? status504Message,
     Map<int, String>? customErrorMessages,
-    bool showGlobalLoader = true,
+    bool? showGlobalLoader,
     String? loaderMessage,
-    bool showAlertOnError = true,
-    NasErrorAlertType errorAlertType = NasErrorAlertType.page,
+    bool? showAlertOnError,
+    NasErrorAlertType? errorAlertType,
     NasApiStateMixin? stateMixin,
     bool notify = true,
   }) async {
     assert(endpoint != null || request != null, 'Either endpoint or request must be provided to nasExecuteApi');
+    showGlobalLoader ??= NasDioConfig.defaultShowGlobalLoader;
+    showAlertOnError ??= NasDioConfig.defaultShowAlertOnError;
 
     stateMixin?.setApiLoading(notify: notify);
 
@@ -626,7 +647,7 @@ class NasDioService {
       stateMixin?.setApiError(message: fallbackMsg, notify: notify);
 
       if (showAlertOnError && context.mounted) {
-        if (errorAlertType == NasErrorAlertType.page) {
+        if ((errorAlertType ?? NasDioConfig.defaultErrorAlertType) == NasErrorAlertType.page) {
           nasPushPage(context, NasStatusMessagePage.error(message: fallbackMsg));
         } else {
           showNasMaterialAlert(context: context, message: fallbackMsg);
@@ -847,10 +868,10 @@ mixin NasApiStateMixin on ChangeNotifier {
     String? status503Message,
     String? status504Message,
     Map<int, String>? customErrorMessages,
-    bool showGlobalLoader = true,
+    bool? showGlobalLoader,
     String? loaderMessage,
-    bool showAlertOnError = true,
-    NasErrorAlertType errorAlertType = NasErrorAlertType.page,
+    bool? showAlertOnError,
+    NasErrorAlertType? errorAlertType,
     bool notify = true,
   }) {
     return NasDioService.executeApi(
@@ -1266,7 +1287,7 @@ class NasDioErrorHandler {
   static void showDefaultErrorAlert(
     BuildContext context, {
     required DioException error,
-    NasErrorAlertType alertType = NasErrorAlertType.page,
+    NasErrorAlertType? alertType,
     String? status400Message,
     String? status401Message,
     String? status403Message,
@@ -1300,7 +1321,7 @@ class NasDioErrorHandler {
 
     if (!context.mounted) return;
 
-    if (alertType == NasErrorAlertType.page) {
+    if ((alertType ?? NasDioConfig.defaultErrorAlertType) == NasErrorAlertType.page) {
       nasPushPage(
         context,
         NasStatusMessagePage.error(
@@ -1846,10 +1867,10 @@ class NasDioActionButton extends StatefulWidget {
   final String? status503Message;
   final String? status504Message;
   final Map<int, String>? customErrorMessages;
-  final bool showGlobalLoader;
+  final bool? showGlobalLoader;
   final String? loaderMessage;
-  final bool showAlertOnError;
-  final NasErrorAlertType errorAlertType;
+  final bool? showAlertOnError;
+  final NasErrorAlertType? errorAlertType;
   final ButtonStyle? style;
   final bool enabled;
 
@@ -1895,10 +1916,10 @@ class NasDioActionButton extends StatefulWidget {
     this.status503Message,
     this.status504Message,
     this.customErrorMessages,
-    this.showGlobalLoader = true,
+    this.showGlobalLoader,
     this.loaderMessage,
-    this.showAlertOnError = true,
-    this.errorAlertType = NasErrorAlertType.page,
+    this.showAlertOnError,
+    this.errorAlertType,
     this.style,
     this.enabled = true,
   }) : assert(endpoint != null || action != null, 'Either endpoint or action must be provided to NasDioActionButton');
@@ -1913,7 +1934,7 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
   Future<void> _handlePress() async {
     if (!widget.enabled || _isLocalLoading) return;
 
-    if (widget.showGlobalLoader) {
+    if ((widget.showGlobalLoader ?? NasDioConfig.defaultShowGlobalLoader)) {
       NasGlobalLoader.show(widget.loaderMessage, context);
     } else {
       setState(() => _isLocalLoading = true);
@@ -1938,7 +1959,7 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
         );
       }
 
-      if (widget.showGlobalLoader) {
+      if ((widget.showGlobalLoader ?? NasDioConfig.defaultShowGlobalLoader)) {
         NasGlobalLoader.hide();
       } else if (mounted) {
         setState(() => _isLocalLoading = false);
@@ -1962,7 +1983,7 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
         widget.onSuccess?.call(response);
       }
     } on DioException catch (e) {
-      if (widget.showGlobalLoader) {
+      if ((widget.showGlobalLoader ?? NasDioConfig.defaultShowGlobalLoader)) {
         NasGlobalLoader.hide();
       } else if (mounted) {
         setState(() => _isLocalLoading = false);
@@ -1994,7 +2015,7 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
         onStatus504: widget.onStatus504,
       );
 
-      if (widget.showAlertOnError && mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
+      if ((widget.showAlertOnError ?? NasDioConfig.defaultShowAlertOnError) && mounted && !(unauthorizedHandled && NasDioConfig.onUnauthorized != null)) {
         NasDioErrorHandler.showDefaultErrorAlert(
           context,
           error: e,
@@ -2014,15 +2035,15 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
         );
       }
     } catch (e) {
-      if (widget.showGlobalLoader) {
+      if ((widget.showGlobalLoader ?? NasDioConfig.defaultShowGlobalLoader)) {
         NasGlobalLoader.hide();
       } else if (mounted) {
         setState(() => _isLocalLoading = false);
       }
       if (e is StateError) rethrow;
 
-      if (widget.showAlertOnError && mounted) {
-        if (widget.errorAlertType == NasErrorAlertType.page) {
+      if ((widget.showAlertOnError ?? NasDioConfig.defaultShowAlertOnError) && mounted) {
+        if ((widget.errorAlertType ?? NasDioConfig.defaultErrorAlertType) == NasErrorAlertType.page) {
           nasPushPage(context, NasStatusMessagePage.error(message: NasSdkStrings.fallbackTryAgain));
         } else {
           showNasMaterialAlert(context: context, message: NasSdkStrings.fallbackTryAgain);
@@ -2093,12 +2114,14 @@ class NasDioAction {
     String? status503Message,
     String? status504Message,
     Map<int, String>? customErrorMessages,
-    bool showGlobalLoader = true,
+    bool? showGlobalLoader,
     String? loaderMessage,
-    bool showAlertOnError = true,
-    NasErrorAlertType errorAlertType = NasErrorAlertType.page,
+    bool? showAlertOnError,
+    NasErrorAlertType? errorAlertType,
   }) async {
     assert(endpoint != null || request != null, 'Either endpoint or request must be provided to NasDioAction.execute');
+    showGlobalLoader ??= NasDioConfig.defaultShowGlobalLoader;
+    showAlertOnError ??= NasDioConfig.defaultShowAlertOnError;
 
     if (showGlobalLoader) {
       NasGlobalLoader.show(loaderMessage, context);
@@ -2209,7 +2232,7 @@ class NasDioAction {
       if (e is StateError) rethrow;
 
       if (showAlertOnError && context.mounted) {
-        if (errorAlertType == NasErrorAlertType.page) {
+        if ((errorAlertType ?? NasDioConfig.defaultErrorAlertType) == NasErrorAlertType.page) {
           nasPushPage(context, NasStatusMessagePage.error(message: NasSdkStrings.fallbackTryAgain));
         } else {
           showNasMaterialAlert(context: context, message: NasSdkStrings.fallbackTryAgain);

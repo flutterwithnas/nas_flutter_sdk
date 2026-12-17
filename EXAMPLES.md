@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.16
+  nas_flutter_sdk: ^0.0.17
 h```
 
 Or use a local path while developing:
@@ -54,6 +54,10 @@ void main() async {
     // Optional: pass your app's primary & secondary colors (omit to use SDK defaults from nas_colors_custom.dart)
     primaryColor: const Color(0xff137547),
     secondaryColor: const Color(0xff00607a),
+    // Optional: global default error UI (.dialog by default; .page, .popup, .none)
+    errorAlertType: NasErrorAlertType.dialog,
+    showGlobalLoader: true,
+    showAlertOnError: true,
     extraHeadersProvider: () async => {
       'X-App-Platform': 'mobile',
       'Accept-Language': 'bn',

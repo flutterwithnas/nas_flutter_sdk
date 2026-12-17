@@ -79,7 +79,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.16
+  nas_flutter_sdk: ^0.0.17
 ```
 
 Then run:
@@ -127,6 +127,9 @@ NasDioConfig.init(
   primaryColor: const Color(0xff137547),
   secondaryColor: const Color(0xff00607a),
   extraHeadersProvider: () async => {'X-App-Version': '1.0.0'},
+  errorAlertType: NasErrorAlertType.dialog, // default: .dialog (.page, .popup, .none)
+  showGlobalLoader: true, // default: true
+  showAlertOnError: true, // default: true
   unauthorizedStatusCodes: const {401, 419},
   isUnauthorizedResponse: (statusCode, responseData) {
     return responseData is Map && responseData['message'] == 'Token expired';
