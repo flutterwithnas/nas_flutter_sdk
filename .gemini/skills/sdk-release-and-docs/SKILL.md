@@ -42,6 +42,7 @@ Whenever a new or updated `.svg` is detected in `assets/svg/`:
 
 6. **Pre-Publish Checklist:**
    - **NEVER run `flutter pub publish` unless the user explicitly tells you to publish.**
+   - **Verify every signature & default across `lib/`:** Whenever changing any parameter default or global `NasDioConfig` option (e.g. `errorAlertType`, `showGlobalLoader`, `showAlertOnError`), run `grep -rn` across all of `lib/` (regardless of indentation — e.g. both 2-space top-level functions like `nasExecuteApi` and 4-space class methods/widgets) to confirm zero stale defaults remain, and add a unit test covering the new default.
    - **Version numbering:** Increment patch versions normally (`0.0.11`, `0.0.12`, `0.0.13`, ...; no leading zeros).
    - Before publishing a new version, verify the new version number is updated everywhere: `pubspec.yaml`, `CHANGELOG.md`, `README.md`, `EXAMPLES.md`, and `~/.gemini/config/skills/nas-flutter-sdk/SKILL.md`.
    - Keep `CHANGELOG.md` entries short and user-facing (no internal implementation notes).

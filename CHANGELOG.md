@@ -1,3 +1,7 @@
+## 0.0.18
+
+* Fixed top-level `nasExecuteApi()` so `errorAlertType`, `showGlobalLoader`, and `showAlertOnError` also fall back to `NasDioConfig.init()` defaults (`NasErrorAlertType.dialog`, `true`, `true`).
+
 ## 0.0.17
 
 * Changed default `errorAlertType` from `NasErrorAlertType.page` to `NasErrorAlertType.dialog`.

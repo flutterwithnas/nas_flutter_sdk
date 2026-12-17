@@ -56,10 +56,7 @@ void main() {
       ),
     );
 
-    await expectLater(
-      NasDioService.sendRequest(capturedContext, endpoint: '/users'),
-      throwsA(isA<StateError>()),
-    );
+    await expectLater(NasDioService.sendRequest(capturedContext, endpoint: '/users'), throwsA(isA<StateError>()));
   });
 
   test('nasResolveAssetPackage resolves nas_flutter_sdk for bundled assets and null for app assets', () {
@@ -161,11 +158,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: NasOtpPageWidget(
-          phoneNumber: '01712345678',
-          otpController: controller,
-          onSubmit: () => submitted = true,
-        ),
+        home: NasOtpPageWidget(phoneNumber: '01712345678', otpController: controller, onSubmit: () => submitted = true),
       ),
     );
 
@@ -208,11 +201,7 @@ void main() {
     final controller = TextEditingController();
     await tester.pumpWidget(
       MaterialApp(
-        home: NasOtpPageWidget(
-          phoneNumber: '01712345678',
-          otpController: controller,
-          onSubmit: () {},
-        ),
+        home: NasOtpPageWidget(phoneNumber: '01712345678', otpController: controller, onSubmit: () {}),
       ),
     );
 
@@ -275,11 +264,8 @@ void main() {
     final req200 = RequestOptions(path: '/test-200-expired');
     await nasExecuteApi(
       capturedContext,
-      request: () async => Response(
-        requestOptions: req200,
-        statusCode: 200,
-        data: {'status': false, 'message': 'Token expired'},
-      ),
+      request: () async =>
+          Response(requestOptions: req200, statusCode: 200, data: {'status': false, 'message': 'Token expired'}),
       onSuccess: (_) => successCalled = true,
     );
     await tester.pump();
@@ -336,16 +322,8 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              NasTextField(
-                controller: controller,
-                labelText: 'Full Name',
-                hintText: 'Enter name',
-              ),
-              NasTextField(
-                controller: controller,
-                labelText: 'Nickname',
-                optional: true,
-              ),
+              NasTextField(controller: controller, labelText: 'Full Name', hintText: 'Enter name'),
+              NasTextField(controller: controller, labelText: 'Nickname', optional: true),
             ],
           ),
         ),
@@ -357,42 +335,41 @@ void main() {
     expect(find.textContaining('Nickname', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('onUnauthorized does not trigger on 401 unless unauthorizedStatusCodes or isUnauthorizedResponse is set', (
-    tester,
-  ) async {
-    var unauthorizedCalls = 0;
-    NasDioConfig.init(
-      onUnauthorized: (_, _) => unauthorizedCalls++,
-    );
+  testWidgets(
+    'onUnauthorized does not trigger on 401 unless unauthorizedStatusCodes or isUnauthorizedResponse is set',
+    (tester) async {
+      var unauthorizedCalls = 0;
+      NasDioConfig.init(onUnauthorized: (_, _) => unauthorizedCalls++);
 
-    expect(NasDioConfig.unauthorizedStatusCodes, isEmpty);
-    expect(NasDioConfig.isUnauthorized(401, null), isFalse);
+      expect(NasDioConfig.unauthorizedStatusCodes, isEmpty);
+      expect(NasDioConfig.isUnauthorized(401, null), isFalse);
 
-    late BuildContext capturedContext;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) {
-            capturedContext = context;
-            return const SizedBox.shrink();
-          },
+      late BuildContext capturedContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    final req401 = RequestOptions(path: '/test-401');
-    await nasExecuteApi(
-      capturedContext,
-      showAlertOnError: false,
-      request: () async => throw DioException(
-        requestOptions: req401,
-        response: Response(requestOptions: req401, statusCode: 401, data: {'error': 'unauthorized'}),
-        type: DioExceptionType.badResponse,
-      ),
-    );
+      final req401 = RequestOptions(path: '/test-401');
+      await nasExecuteApi(
+        capturedContext,
+        showAlertOnError: false,
+        request: () async => throw DioException(
+          requestOptions: req401,
+          response: Response(requestOptions: req401, statusCode: 401, data: {'error': 'unauthorized'}),
+          type: DioExceptionType.badResponse,
+        ),
+      );
 
-    expect(unauthorizedCalls, 0);
-  });
+      expect(unauthorizedCalls, 0);
+    },
+  );
 
   testWidgets('NasBottomNavWidget switches tabs, displays badges, and respects onBeforeTabChange', (tester) async {
     var allowSwitch = false;
@@ -428,5 +405,22 @@ void main() {
     await tester.tap(find.text('Alerts'));
     await tester.pump();
     expect(lastTab, 1);
+  });
+
+  test('NasDioConfig global defaults for errorAlertType, showGlobalLoader, and showAlertOnError', () {
+    NasDioConfig.reset();
+    expect(NasDioConfig.defaultErrorAlertType, NasErrorAlertType.dialog);
+    expect(NasDioConfig.defaultShowGlobalLoader, isTrue);
+    expect(NasDioConfig.defaultShowAlertOnError, isTrue);
+
+    NasDioConfig.init(errorAlertType: NasErrorAlertType.popup, showGlobalLoader: false, showAlertOnError: false);
+    expect(NasDioConfig.defaultErrorAlertType, NasErrorAlertType.popup);
+    expect(NasDioConfig.defaultShowGlobalLoader, isFalse);
+    expect(NasDioConfig.defaultShowAlertOnError, isFalse);
+
+    NasDioConfig.reset();
+    expect(NasDioConfig.defaultErrorAlertType, NasErrorAlertType.dialog);
+    expect(NasDioConfig.defaultShowGlobalLoader, isTrue);
+    expect(NasDioConfig.defaultShowAlertOnError, isTrue);
   });
 }

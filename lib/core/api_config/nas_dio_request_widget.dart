@@ -707,10 +707,10 @@ Future<Response?> nasExecuteApi(
   String? status503Message,
   String? status504Message,
   Map<int, String>? customErrorMessages,
-  bool showGlobalLoader = true,
+  bool? showGlobalLoader,
   String? loaderMessage,
-  bool showAlertOnError = true,
-  NasErrorAlertType errorAlertType = NasErrorAlertType.page,
+  bool? showAlertOnError,
+  NasErrorAlertType? errorAlertType,
   NasApiStateMixin? stateMixin,
   bool notify = true,
 }) {
