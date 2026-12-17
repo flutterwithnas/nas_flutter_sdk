@@ -112,7 +112,7 @@ void main() async {
 }
 ```
 
-> **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default. No extra setup needed.
+> **Token handled automatically:** The SDK reads `access_token` (or `token`) from `FlutterSecureStorage` by default and sends it as the `Authorization` header (no `'Bearer '` prefix is added automatically). If your API expects Bearer auth, include `'Bearer '` in `tokenProvider` (e.g. `return token != null ? 'Bearer $token' : null;`) or store the token with `'Bearer '` included.
 
 > **Language handled globally (`'en'` default):** Set `language` once in `NasDioConfig.init()` (or switch at runtime with `NasDioConfig.language = 'bd'`) and the **entire SDK** updates automatically — alerts, HTTP error messages, retry buttons, status pages, and `NasOtpPageWidget`.  
 > Supported values: `'en'` (English, default), `'bd'` or `'bn'` (Bengali / বাংলা), and `'hi'` (Hindi / हिन्दी).
