@@ -101,7 +101,7 @@ class NasDioConfig {
   }
 
   /// Optional status validator passed to Dio `BaseOptions.validateStatus`.
-  /// Defaults to `status != null && (status == 200 || status == 201)`.
+  /// Defaults to `status != null && status >= 200 && status < 300` (all `2xx` codes).
   static bool Function(int? statusCode)? validateStatus;
 
   /// Optional extra interceptors added to every Dio client created by [NasDioService.createDio].
@@ -205,7 +205,7 @@ class NasDioService {
         validateStatus:
             NasDioConfig.validateStatus ??
             (status) {
-              return status != null && (status == 200 || status == 201);
+              return status != null && status >= 200 && status < 300;
             },
       ),
     );
@@ -431,6 +431,7 @@ class NasDioService {
     FutureOr<void> Function(dynamic data)? onSuccess,
     FutureOr<void> Function(dynamic data)? onStatus200,
     FutureOr<void> Function(dynamic data)? onStatus201,
+    FutureOr<void> Function(dynamic data)? onStatus204,
     void Function(DioException error)? onError,
     void Function(DioException error)? onStatus400,
     void Function(DioException error)? onStatus401,
@@ -557,6 +558,14 @@ class NasDioService {
             }
           }
         }
+      } else if (response.statusCode == 204) {
+        if (onStatus204 != null) {
+          await onStatus204.call(response.data);
+        } else {
+          await onSuccess?.call(response.data);
+        }
+      } else {
+        await onSuccess?.call(response.data);
       }
 
       return response;
@@ -680,6 +689,7 @@ Future<Response?> nasExecuteApi(
   FutureOr<void> Function(dynamic data)? onSuccess,
   FutureOr<void> Function(dynamic data)? onStatus200,
   FutureOr<void> Function(dynamic data)? onStatus201,
+  FutureOr<void> Function(dynamic data)? onStatus204,
   void Function(DioException error)? onError,
   void Function(DioException error)? onStatus400,
   void Function(DioException error)? onStatus401,
@@ -730,6 +740,7 @@ Future<Response?> nasExecuteApi(
     onSuccess: onSuccess,
     onStatus200: onStatus200,
     onStatus201: onStatus201,
+    onStatus204: onStatus204,
     onError: onError,
     onStatus400: onStatus400,
     onStatus401: onStatus401,
@@ -841,6 +852,7 @@ mixin NasApiStateMixin on ChangeNotifier {
     FutureOr<void> Function(dynamic data)? onSuccess,
     FutureOr<void> Function(dynamic data)? onStatus200,
     FutureOr<void> Function(dynamic data)? onStatus201,
+    FutureOr<void> Function(dynamic data)? onStatus204,
     void Function(DioException error)? onError,
     void Function(DioException error)? onStatus400,
     void Function(DioException error)? onStatus401,
@@ -890,6 +902,7 @@ mixin NasApiStateMixin on ChangeNotifier {
       onSuccess: onSuccess,
       onStatus200: onStatus200,
       onStatus201: onStatus201,
+      onStatus204: onStatus204,
       onError: onError,
       onStatus400: onStatus400,
       onStatus401: onStatus401,
@@ -1398,6 +1411,7 @@ class NasDioRequestWidget<T> extends StatefulWidget {
   final void Function(T data)? onSuccess;
   final void Function(dynamic data)? onStatus200;
   final void Function(dynamic data)? onStatus201;
+  final void Function(dynamic data)? onStatus204;
   final T? initialData;
   final bool autoFetch;
 
@@ -1449,6 +1463,7 @@ class NasDioRequestWidget<T> extends StatefulWidget {
     this.onSuccess,
     this.onStatus200,
     this.onStatus201,
+    this.onStatus204,
     this.initialData,
     this.autoFetch = true,
   }) : assert(
@@ -1580,6 +1595,8 @@ class _NasDioRequestWidgetState<T> extends State<NasDioRequestWidget<T>> {
           widget.onStatus200?.call(responseData);
         } else if (rawResult.statusCode == 201) {
           widget.onStatus201?.call(responseData);
+        } else if (rawResult.statusCode == 204) {
+          widget.onStatus204?.call(responseData);
         }
       }
 
@@ -1842,6 +1859,7 @@ class NasDioActionButton extends StatefulWidget {
   final void Function(Response response)? onSuccess;
   final void Function(Response response)? onStatus200;
   final void Function(Response response)? onStatus201;
+  final void Function(Response response)? onStatus204;
   final void Function(DioException error)? onError;
   final void Function(DioException error)? onStatus400;
   final void Function(DioException error)? onStatus401;
@@ -1891,6 +1909,7 @@ class NasDioActionButton extends StatefulWidget {
     this.onSuccess,
     this.onStatus200,
     this.onStatus201,
+    this.onStatus204,
     this.onError,
     this.onStatus400,
     this.onStatus401,
@@ -1979,6 +1998,8 @@ class _NasDioActionButtonState extends State<NasDioActionButton> {
           widget.onStatus200?.call(response);
         } else if (response.statusCode == 201) {
           widget.onStatus201?.call(response);
+        } else if (response.statusCode == 204) {
+          widget.onStatus204?.call(response);
         }
         widget.onSuccess?.call(response);
       }
@@ -2089,6 +2110,7 @@ class NasDioAction {
     void Function(Response response)? onSuccess,
     void Function(Response response)? onStatus200,
     void Function(Response response)? onStatus201,
+    void Function(Response response)? onStatus204,
     void Function(DioException error)? onError,
     void Function(DioException error)? onStatus400,
     void Function(DioException error)? onStatus401,
@@ -2167,6 +2189,8 @@ class NasDioAction {
           onStatus200?.call(response);
         } else if (response.statusCode == 201) {
           onStatus201?.call(response);
+        } else if (response.statusCode == 204) {
+          onStatus204?.call(response);
         }
         onSuccess?.call(response);
       }

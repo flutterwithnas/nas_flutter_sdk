@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.18
+  nas_flutter_sdk: ^0.0.19
 h```
 
 Or use a local path while developing:
@@ -193,6 +193,7 @@ await nasExecuteApi(
   customBaseUrl: 'https://other-service.example.com',
   showGlobalLoader: false,
   onStatus200: (data) => debugPrint('Response: $data'),
+  onStatus204: (_) => debugPrint('Deleted / No Content'),
 );
 ```
 

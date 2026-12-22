@@ -1,3 +1,8 @@
+## 0.0.19
+
+* Added full `2xx` (`200`–`299`) status support in default `validateStatus` (including `204 No Content`, `202 Accepted`, etc.).
+* Added `onStatus204` callback across `NasDioService.sendRequest`, `NasDioService.executeApi`, `nasExecuteApi`, `NasDioRequestWidget`, `NasDioActionButton`, and `NasDioAction.execute` (falls back to `onSuccess` when omitted).
+
 ## 0.0.18
 
 * Fixed top-level `nasExecuteApi()` so `errorAlertType`, `showGlobalLoader`, and `showAlertOnError` also fall back to `NasDioConfig.init()` defaults (`NasErrorAlertType.dialog`, `true`, `true`).

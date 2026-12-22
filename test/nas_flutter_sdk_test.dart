@@ -423,4 +423,58 @@ void main() {
     expect(NasDioConfig.defaultShowGlobalLoader, isTrue);
     expect(NasDioConfig.defaultShowAlertOnError, isTrue);
   });
+
+  testWidgets('2xx status codes (204, 202) are valid and trigger onStatus204 / onSuccess', (tester) async {
+    NasDioConfig.init(baseUrl: 'https://example.com');
+    final dio = NasDioService.createDio();
+    expect(dio.options.validateStatus(200), isTrue);
+    expect(dio.options.validateStatus(201), isTrue);
+    expect(dio.options.validateStatus(202), isTrue);
+    expect(dio.options.validateStatus(204), isTrue);
+    expect(dio.options.validateStatus(299), isTrue);
+    expect(dio.options.validateStatus(300), isFalse);
+    expect(dio.options.validateStatus(400), isFalse);
+
+    late BuildContext capturedContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    var status204Called = false;
+    var success204Called = false;
+    await nasExecuteApi(
+      capturedContext,
+      showGlobalLoader: false,
+      request: () async => Response(requestOptions: RequestOptions(path: '/delete'), statusCode: 204),
+      onStatus204: (_) => status204Called = true,
+      onSuccess: (_) => success204Called = true,
+    );
+    expect(status204Called, isTrue);
+    expect(success204Called, isFalse);
+
+    var fallback204SuccessCalled = false;
+    await nasExecuteApi(
+      capturedContext,
+      showGlobalLoader: false,
+      request: () async => Response(requestOptions: RequestOptions(path: '/delete'), statusCode: 204),
+      onSuccess: (_) => fallback204SuccessCalled = true,
+    );
+    expect(fallback204SuccessCalled, isTrue);
+
+    var success202Called = false;
+    await nasExecuteApi(
+      capturedContext,
+      showGlobalLoader: false,
+      request: () async => Response(requestOptions: RequestOptions(path: '/job'), statusCode: 202),
+      onSuccess: (_) => success202Called = true,
+    );
+    expect(success202Called, isTrue);
+  });
 }
