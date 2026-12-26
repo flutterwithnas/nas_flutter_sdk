@@ -83,8 +83,9 @@ class NasTextField extends StatelessWidget {
     final effectivePadding =
         contentPadding ??
         (height != null
-            ? EdgeInsets.symmetric(horizontal: 12, vertical: height! < 40 ? 6 : 10)
+            ? EdgeInsets.symmetric(horizontal: 12, vertical: effectiveMaxLines == 1 ? 0 : 10)
             : const EdgeInsets.all(10));
+    final iconBox = height != null ? BoxConstraints(minWidth: height!, minHeight: height!) : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -137,6 +138,8 @@ class NasTextField extends StatelessWidget {
                 InputDecoration(
                   isDense: height != null && height! < 48,
                   constraints: height != null ? BoxConstraints(minHeight: height!) : null,
+                  prefixIconConstraints: iconBox,
+                  suffixIconConstraints: iconBox,
                   hintText: hintText,
                   labelStyle: labelStyle ?? bodySmall,
                   hintStyle: hintStyle ?? bodySmall?.copyWith(color: Colors.grey),

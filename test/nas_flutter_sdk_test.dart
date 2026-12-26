@@ -494,6 +494,13 @@ void main() {
               ),
               NasTextField(
                 controller: ctrl,
+                hintText: 'Compact field',
+                prefixIcon: Icons.person_outline_rounded,
+                height: 40,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              NasTextField(
+                controller: ctrl,
                 hintText: 'Password',
                 obscureText: true,
                 maxLines: 3,
@@ -505,7 +512,9 @@ void main() {
     );
 
     final tallFieldSize = tester.getSize(find.byType(TextFormField).first);
+    final compactFieldSize = tester.getSize(find.byType(TextFormField).at(1));
     expect(tallFieldSize.height, greaterThanOrEqualTo(64));
+    expect(compactFieldSize.height, lessThanOrEqualTo(42));
     expect(find.text('Password'), findsOneWidget);
   });
 }
