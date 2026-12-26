@@ -85,7 +85,15 @@ class NasTextField extends StatelessWidget {
         (height != null
             ? EdgeInsets.symmetric(horizontal: 12, vertical: effectiveMaxLines == 1 ? 0 : 10)
             : const EdgeInsets.all(10));
-    final iconBox = height != null ? BoxConstraints(minWidth: height!, minHeight: height!) : null;
+    final double? compactIconSize = height != null
+        ? (height! < 36 ? 16 : (height! < 44 ? 18 : (height! < 48 ? 20 : null)))
+        : null;
+    final iconBox = height != null
+        ? BoxConstraints(
+            minWidth: height! < 40 ? 36 : height!,
+            minHeight: height!,
+          )
+        : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -143,8 +151,21 @@ class NasTextField extends StatelessWidget {
                   hintText: hintText,
                   labelStyle: labelStyle ?? bodySmall,
                   hintStyle: hintStyle ?? bodySmall?.copyWith(color: Colors.grey),
-                  prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: prefixIconColor ?? primary) : null,
-                  suffixIcon: suffixIcon,
+                  prefixIcon: prefixIcon != null
+                      ? Icon(
+                          prefixIcon,
+                          color: prefixIconColor ?? primary,
+                          size: compactIconSize,
+                        )
+                      : null,
+                  suffixIcon: suffixIcon != null
+                      ? (compactIconSize != null
+                          ? IconTheme.merge(
+                              data: IconThemeData(size: compactIconSize),
+                              child: suffixIcon!,
+                            )
+                          : suffixIcon)
+                      : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(radius),
                     borderSide: borderColor != null ? BorderSide(color: borderColor!) : BorderSide.none,
