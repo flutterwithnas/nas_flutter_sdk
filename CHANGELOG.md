@@ -1,3 +1,7 @@
+## 0.0.21
+
+* Improved `NasTextField` compact `height` support (`< 48px`): added proportional `prefixIcon` and `suffixIcon` sizing (`compactIconSize`), tighter `prefixIconConstraints`/`suffixIconConstraints`, and zero vertical padding on single-line fields when `contentPadding` is omitted.
+
 ## 0.0.20
 
 * Added adjustable `height` and `textAlignVertical` support to `NasTextField`.
