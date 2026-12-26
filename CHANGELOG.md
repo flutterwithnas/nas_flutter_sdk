@@ -1,3 +1,8 @@
+## 0.0.20
+
+* Added adjustable `height` and `textAlignVertical` support to `NasTextField`.
+* Fixed `NasTextField` `obscureText` + `maxLines` assertion crash, added `disabledBorder`, set `MainAxisSize.min` on outer `Column`, and removed trailing space on optional labels.
+
 ## 0.0.19
 
 * Added full `2xx` (`200`–`299`) status support in default `validateStatus` (including `204 No Content`, `202 Accepted`, etc.).

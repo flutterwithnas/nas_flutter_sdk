@@ -25,7 +25,9 @@ class NasTextField extends StatelessWidget {
   final Color? fillColor;
   final Color? borderColor;
   final double? borderRadius;
+  final double? height;
   final EdgeInsetsGeometry? contentPadding;
+  final TextAlignVertical? textAlignVertical;
   final TextStyle? labelStyle;
   final TextStyle? hintStyle;
   final TextStyle? textStyle;
@@ -57,7 +59,9 @@ class NasTextField extends StatelessWidget {
     this.fillColor,
     this.borderColor,
     this.borderRadius,
+    this.height,
     this.contentPadding,
+    this.textAlignVertical,
     this.labelStyle,
     this.hintStyle,
     this.textStyle,
@@ -75,13 +79,21 @@ class NasTextField extends StatelessWidget {
     final bodyMedium = nasTextTheme(context).bodyMedium;
     final bodySmall = nasTextTheme(context).bodySmall;
 
+    final effectiveMaxLines = obscureText ? 1 : maxLines;
+    final effectivePadding =
+        contentPadding ??
+        (height != null
+            ? EdgeInsets.symmetric(horizontal: 12, vertical: height! < 40 ? 6 : 10)
+            : const EdgeInsets.all(10));
+
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText != null) ...[
           Text.rich(
             TextSpan(
-              text: '$labelText ',
+              text: optional ? labelText : '$labelText ',
               style: labelStyle ?? bodyMedium,
               children: [
                 if (!optional)
@@ -112,15 +124,19 @@ class NasTextField extends StatelessWidget {
             onFieldSubmitted: onFieldSubmitted,
             onTap: onTap,
             autovalidateMode: autovalidateMode,
-            maxLines: maxLines,
-            minLines: minLines,
+            maxLines: effectiveMaxLines,
+            minLines: obscureText ? 1 : minLines,
             enabled: enabled,
             readOnly: readOnly,
+            textAlignVertical:
+                textAlignVertical ?? (height != null && effectiveMaxLines == 1 ? TextAlignVertical.center : null),
             inputFormatters: inputFormatters,
             style: textStyle ?? bodyMedium,
             decoration:
                 inputDecoration ??
                 InputDecoration(
+                  isDense: height != null && height! < 48,
+                  constraints: height != null ? BoxConstraints(minHeight: height!) : null,
                   hintText: hintText,
                   labelStyle: labelStyle ?? bodySmall,
                   hintStyle: hintStyle ?? bodySmall?.copyWith(color: Colors.grey),
@@ -136,6 +152,12 @@ class NasTextField extends StatelessWidget {
                         ? BorderSide(color: borderColor!)
                         : BorderSide(color: Colors.grey.withValues(alpha: .3)),
                   ),
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radius),
+                    borderSide: borderColor != null
+                        ? BorderSide(color: borderColor!.withValues(alpha: .5))
+                        : BorderSide(color: Colors.grey.withValues(alpha: .2)),
+                  ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(radius),
                     borderSide: BorderSide(color: borderColor ?? primary, width: 2),
@@ -150,7 +172,7 @@ class NasTextField extends StatelessWidget {
                   ),
                   filled: true,
                   fillColor: fillColor ?? Colors.white,
-                  contentPadding: contentPadding ?? const EdgeInsets.all(10),
+                  contentPadding: effectivePadding,
                 ),
           ),
         ),

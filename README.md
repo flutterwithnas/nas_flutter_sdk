@@ -79,7 +79,7 @@ Or add to `pubspec.yaml` manually:
 
 ```yaml
 dependencies:
-  nas_flutter_sdk: ^0.0.19
+  nas_flutter_sdk: ^0.0.20
 ```
 
 Then run:
@@ -398,8 +398,12 @@ NasTextField(
   labelText: 'Notes',
   hintText: 'Optional notes...',
   optional: true, // hides the red * indicator
+  height: 52, // adjustable field height (compact or tall)
   maxLines: 3,
   borderRadius: 12,
+  borderColor: Colors.teal,
+  fillColor: Colors.white,
+  textAlignVertical: TextAlignVertical.center,
   validator: (value) => value == null || value.isEmpty ? 'Required' : null,
 )
 ```

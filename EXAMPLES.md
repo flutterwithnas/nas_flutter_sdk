@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   provider: ^6.1.5+1
-  nas_flutter_sdk: ^0.0.19
+  nas_flutter_sdk: ^0.0.20
 h```
 
 Or use a local path while developing:
@@ -450,6 +450,7 @@ NasTextField(
   controller: nameController,
   labelText: 'Full Name',
   hintText: 'Enter your full name',
+  height: 52,
   prefixIcon: Icons.person_outline,
   validator: (value) => (value == null || value.trim().isEmpty) ? 'Name is required' : null,
 )

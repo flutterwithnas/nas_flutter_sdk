@@ -477,4 +477,35 @@ void main() {
     );
     expect(success202Called, isTrue);
   });
+
+  testWidgets('NasTextField supports custom height and safe obscureText with maxLines', (tester) async {
+    final ctrl = TextEditingController();
+    addTearDown(ctrl.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              NasTextField(
+                controller: ctrl,
+                hintText: 'Tall field',
+                height: 64,
+              ),
+              NasTextField(
+                controller: ctrl,
+                hintText: 'Password',
+                obscureText: true,
+                maxLines: 3,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final tallFieldSize = tester.getSize(find.byType(TextFormField).first);
+    expect(tallFieldSize.height, greaterThanOrEqualTo(64));
+    expect(find.text('Password'), findsOneWidget);
+  });
 }
